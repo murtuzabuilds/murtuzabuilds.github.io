@@ -1408,6 +1408,15 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
 .dc-g p{font-family:var(--sans);font-size:15px;line-height:1.55;color:var(--ink-2)}
 .dc-g p b{color:var(--ink);font-weight:500}
 .dc-g .on small{color:var(--accent)}
+.ev-lede{font-family:var(--sans);font-size:clamp(15.5px,1.4vw,17px);line-height:1.6;color:var(--ink-2);max-width:900px;margin-top:14px}
+.ev-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.ev-s a{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border:1px solid var(--line);background:var(--soft);text-decoration:none;transition:border-color .25s}
+.ev-s a:hover{border-color:var(--ink-3)}
+.ev-s b{font-family:var(--sans);font-weight:600;font-size:14px;color:var(--ink)}
+.ev-s span{font-family:var(--sans);font-size:14px;color:var(--ink);line-height:1.45}
+.ev-s i{font-style:normal;font-family:var(--sans);font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.ev-n{font-family:var(--sans);font-size:12.5px;color:var(--ink-3);margin-top:14px}
+@media (max-width:860px){.ev-s{grid-template-columns:1fr;gap:8px}.ev-s a{padding:10px 14px}}
 .dc-l{display:inline-block;margin-top:24px;font-family:var(--sans);font-size:14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:2px;transition:border-color .25s}
 .dc-l:hover{border-color:var(--ink)}
 @media (max-width:860px){.dc-g{grid-template-columns:1fr 1fr}.dc-g>div:nth-child(3){padding-left:0;border-left:0}.dc-g>div:nth-child(n+3){border-top:1px solid var(--line)}}
@@ -1578,16 +1587,21 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   </div>
 </section>
 
-<section class="pad decision" id="decision" aria-label="A product decision">
+<section class="pad decision" id="decision" aria-label="How I build AI products">
   <div class="dc">
-    <div class="dc-h"><span class="tag"><b></b><b></b><b></b><b></b>A product decision</span><h2 class="rv">Should Umbra's AI enforce policy, <em>or only draft it?</em></h2></div>
+    <div class="dc-h"><span class="tag"><b></b><b></b><b></b><b></b>How I build AI products</span><h2 class="rv">Measured <em>before it's trusted.</em></h2>
+      <p class="ev-lede">I write the test before I trust the model. At work, that habit took a retrieval product from 78% to 93% on a <span style="white-space:nowrap">150-query</span> test set. My own products run on sample data and my own test sets, so their scores are directional.</p></div>
     <div class="dc-g">
-      <div><small>01 · The trade-off</small><p>A model that decides allow or block on live traffic is flexible, but the same input can get a different answer. Rules alone are predictable, but miss how people actually write.</p></div>
-      <div class="on"><small>02 · What I chose</small><p><b>The AI drafts, fixed rules enforce, and a person approves every change.</b> The cost is a slower path from a written policy to a live rule.</p></div>
-      <div><small>03 · The evidence</small><p>On 51 test sentences, the drafts were right 46 times against 28 for rules alone, with 0 unsafe. The 5 misses dropped or misread a condition, or refused a sentence outright.</p></div>
-      <div><small>04 · What I would test next</small><p>Five analysts write ten policies each, with and without the drafts, checked against one answer key. If it is not faster, or the drafts need too much fixing, the feature does not earn its place.</p></div>
+      <div><small>01 · Define good first</small><p>A fixed test set, rerun on every change, before I believe a good demo.</p></div>
+      <div><small>02 · Beat the simple version</small><p>If rules alone do the job, the model doesn't get in.</p></div>
+      <div><small>03 · Unsafe is not wrong</small><p>Wrong is a quality problem. Unsafe is a trust problem, so I count it on its own.</p></div>
+      <div class="on"><small>04 · A person where the risk is</small><p><b>AI drafts, fixed rules decide, and a person approves what matters.</b></p></div>
     </div>
-    <a class="dc-l" href="https://murtuzabuilds.com/umbra/case-study.html#results" target="_blank" rel="noopener">Full reasoning in the Umbra case study ↗</a>
+    <div class="ev-s">
+      <a href="https://murtuzabuilds.com/umbra/case-study.html#results" target="_blank" rel="noopener"><b>Umbra ↗</b><span>46 of 51 vs 28 for rules, 0 unsafe</span><i>Weak spot: paraphrases, 9 of 12</i></a>
+      <a href="https://murtuzabuilds.com/outpost/" target="_blank" rel="noopener"><b>Outpost ↗</b><span>0 bypasses in 20,000 random actions</span><i>Weak spot: not yet proven on a real agent runtime</i></a>
+      <a href="https://murtuzabuilds.com/cardright/" target="_blank" rel="noopener"><b>CardRight ↗</b><span>17 of 18 new stores vs 10 for rules</span><i>Weak spot: unfamiliar store names</i></a>
+    </div>
   </div>
 </section>
 
@@ -2922,6 +2936,7 @@ const KB=[
   {k:'difference different versus vs compare comparison between overlap both two relate related connect connection handoff hand off together flagships umbra outpost',a:'They are two different jobs at the same fictional insurer, Kestrel Mutual. Umbra is governance for all AI: it decides which AI tools and models are allowed, what data reaches them, and which agents get in, each on an approved model. Outpost is operations: it runs the agents that were approved, each acting alone up to a limit it has earned, with anything risky waiting at the Gate for a person\'s yes. They meet at one handoff: when a person approves an agent in Umbra, it flies into Outpost carrying its owner, permissions and money limit. Try it with Agent 7f3 in Umbra\'s Agents view.',src:['How they connect','bridge'],link:['Umbra console','https://murtuzabuilds.com/umbra/']},
   {e:['cardright'],k:'cardright card cards credit payments fintech banking optimizer rewards cashback interest wallet savings which card tap finance amex chase costco',a:'CardRight is a payments optimizer he designed and built. It tells you which card to use for every purchase by counting what your cards cost you, not just what they pay you: rewards, credits and tax savings, minus interest and fees. It runs on 15 real cards with sourced terms and real store rules, like Costco only taking Visa. It replays a year of spending and shows where money leaked. In one example, a person carrying a balance on a 5% card lost $702 on it and left $1,029 on the table. It needs no card numbers, takes no money from banks, and will tell you when no new card is worth it.',src:['CardRight','cardright'],link:['CardRight app','https://murtuzabuilds.com/cardright/']},
   {e:['umbra','corona'],k:'umbra flagship shadow ai security cybersecurity governance agents corona demand map govern ai compliance eu ai act',a:'Umbra is the product he is most proud of. It governs every AI tool and model a company uses: it finds the AI tools, model APIs and agents people use, stops sensitive data from being sent to them, gives each agent an owner and limits, and turns unapproved AI use into a plan for where to invest next. Its AI assistant, Corona, drafts rules from plain English; a person approves them and fixed rules enforce them, so no model decides anything. In the demo, one rule change took sensitive data reaching outside vendors from 22 cases to 0. The demo company is Kestrel Mutual, a fictional insurer. Agents a person approves in Umbra go to work in Outpost. There is an interactive console, a case study and tested code on GitHub.',src:['Umbra','umbra'],link:['Umbra console','https://murtuzabuilds.com/umbra/']},
+  {k:'eval evals evaluation test tests testing trust trusted measured baseline unsafe how build ai products method approach quality',a:'He writes the test before he trusts the model. Each AI product has a fixed test set, is compared against a simpler rules-only version, and counts unsafe answers separately from wrong ones, with a person approving what matters. Umbra: 46 of 51 right against 28 for rules alone, 0 unsafe. Outpost: 0 bypasses in 20,000 random actions. CardRight: 17 of 18 unfamiliar stores against 10 for rules. At work, the same habit took a retrieval product from 78% to 93% on a 150-query test set.',src:['How I build AI products','decision']},
   {e:['capstone','winloss'],k:'capstone win loss winloss deals sales analytics revenue forecast',a:'For his MBA capstone he is the AI product manager on an AI win/loss analytics product for revenue teams. He led a 5-person team from 22 stakeholder interviews and a PRD to a working prototype that cut deal-loss analysis from 3 hours to 10 minutes in user tests.',src:['Selected Work · AI Win/Loss Analytics','work'],open:'winloss'},
   {e:['conatus'],k:'conatus brand identity branding logo personal growth companion',a:'Conatus is an AI growth companion he defined and built as product manager. A model writes a plan for each person\'s goal, rules set the dates, and daily check-ins and a coach keep it moving. He also designed its identity.',src:['Selected Work · Conatus','work'],open:'conatus'},
   {e:['zentra'],k:'zentra focus productivity time habits tracker',a:'Zentra is a focus app for Gen Z that he designed and built, with streaks, rewards and distraction detection.',src:['Selected Work · Zentra','work'],open:'zentra'},
