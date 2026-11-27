@@ -190,11 +190,11 @@ kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(
 .ln{stroke:var(--ink);stroke-width:1.1;fill:none}
 .flow{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-dasharray:8 140;animation:flow 3.4s linear infinite}
 @keyframes flow{from{stroke-dashoffset:148}to{stroke-dashoffset:0}}
-.diagram text{fill:var(--ink);font-family:var(--sans);font-size:17px}
-.diagram .sm{fill:var(--ink-3);font-family:var(--mono);font-size:12.5px}
+.diagram text{fill:var(--ink);font-family:var(--sans);font-size:16.5px;font-weight:500;letter-spacing:-.012em;text-rendering:geometricPrecision}
+.diagram .sm{fill:var(--ink-3);font-family:var(--sans);font-size:12.5px;font-weight:400;letter-spacing:0}
 .hubc{fill:var(--frame);stroke:var(--ink);stroke-width:1.1}.fillink{fill:var(--ink)}
-.tagbox{fill:var(--tag-bg)}.tagtx{fill:var(--tag-ink)!important;font-size:12.5px!important}
-.diagram .in-l{fill:var(--ink-2);font-family:var(--mono);font-size:13px;font-weight:700;animation:inJit 3.2s ease-in-out infinite}
+.tagbox{fill:var(--frame);stroke:var(--ink-3);stroke-width:1}.tagtx{fill:var(--ink)!important;font-size:13px!important;font-weight:500!important;letter-spacing:.01em!important}
+.diagram .in-l{fill:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;font-weight:400;letter-spacing:-.01em;transition:fill .2s}
 .diagram .in-p{stroke:var(--ink-4);stroke-width:1;fill:none;stroke-dasharray:2 3}
 .diagram .in-g:hover .in-p{stroke:var(--ink-2)}.diagram .in-g:hover .in-l{fill:var(--ink)}
 @keyframes inJit{0%,100%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.2px)}75%{transform:translate(.8px,.6px)}}
@@ -1673,8 +1673,8 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
     <svg viewBox="0 0 1000 330" role="img" aria-label="Chaotic inputs such as manual workflows, email threads, spreadsheets and ad hoc requests converge into Murtuza, who turns them into five disciplines: AI, product strategy, data, research and design, and automation">
       <g id="inputs"></g>
       <path class="ln" d="M366 165 H 470"/><path class="flow" d="M366 165 H 470"/><path class="flow" style="animation-delay:1.1s" d="M366 165 H 470"/>
-      <rect class="tagbox" x="268" y="152" width="98" height="26"/>
-      <text class="tagtx" x="317" y="170" text-anchor="middle">Murtuza</text>
+      <rect class="tagbox" x="268" y="151" width="98" height="28" rx="14"/>
+      <text class="tagtx" x="317" y="169.5" text-anchor="middle">Murtuza</text>
       <g id="branches"></g>
       <circle class="hubc" cx="485" cy="165" r="15"/><circle class="fillink" cx="485" cy="165" r="5"/>
     </svg>
