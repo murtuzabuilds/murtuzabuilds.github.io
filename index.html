@@ -118,6 +118,7 @@ kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(
 .eyebrow{display:block;font-family:var(--sans);font-size:15px;font-weight:400;color:var(--ink-2);margin-bottom:22px;letter-spacing:0}
 .eyebrow i{width:6px;height:6px;border-radius:50%;background:#18C27A;box-shadow:0 0 0 4px color-mix(in srgb,#18C27A 22%,transparent);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,#18C27A 0%,transparent)}}
+.hi{font-family:var(--serif);font-size:clamp(30px,3.6vw,42px);line-height:1;color:var(--ink);letter-spacing:-.01em;margin:0 0 14px}.hi em{font-style:italic;color:var(--ink-2)}
 .hero h1{font-family:var(--serif);font-size:clamp(46px,7.4vw,84px);line-height:1;letter-spacing:-.01em}
 .hero h1 em{font-style:italic;color:var(--ink-2)}
 .scr{display:inline-block}
@@ -1446,9 +1447,10 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
 </header>
 
 <section class="hero pad" id="top">
+  <p class="hi"><em>I'm</em> Murtuza.</p>
   <div class="eyebrow">Product Manager · MS, HCI · MBA, Technology Strategy and Product Management (STEM), UW–Madison</div>
   <h1>From interfaces<br>to <em class="scr" id="scr">intelligence.</em></h1>
-  <div class="sub"><p class="sub-lead">I turn complex workflows into AI products people can trust. I write the test before I trust the model.</p><p>With a background in HCI, nearly five years in Deloitte product strategy, and an MBA focused on technology strategy and product management, I work across product discovery, AI system design, and go-to-market strategy.</p><p>My current work explores how AI agents should act, when they should ask for approval, and how teams can measure whether they are reliable enough to trust.</p></div>
+  <div class="sub"><p class="sub-lead">I turn complex workflows into AI products people can trust. I&nbsp;write the test before I trust the model.</p><p>With a background in HCI, nearly five years in Deloitte product strategy, and an MBA focused on technology strategy and product management, I work across product discovery, AI system design, and go-to-market strategy.</p><p>My current work explores how AI agents should act, when they should ask for approval, and how teams can measure whether they are reliable enough to trust.</p></div>
   <div class="ctas">
     <a class="btn" href="#work">See the work</a>
     <button class="btn dark" type="button" data-ask>Ask my portfolio <kbd style="background:transparent;color:inherit;border-color:currentColor;opacity:.6">⌘K</kbd></button>
