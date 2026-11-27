@@ -1200,7 +1200,7 @@ html{overflow-x:clip}
 .stack-wrap{position:relative}
 .br-g{cursor:pointer;outline:none}.br-g.open .ln,.br-g:focus-visible .ln{stroke:var(--accent)}.br-g.open text:not(.sm),.br-g:focus-visible text:not(.sm){fill:var(--accent)}
 .br-g.open .fillink{fill:var(--accent)}
-.stack-pop{position:absolute;z-index:20;width:max-content;max-width:min(300px,calc(100% - 16px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 30px 60px -30px rgba(20,24,60,.35),0 2px 8px -4px rgba(0,0,0,.12);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .22s ease,transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:auto}
+.stack-pop{position:absolute;z-index:20;width:max-content;max-width:min(270px,calc(100% - 16px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 30px 60px -30px rgba(20,24,60,.35),0 2px 8px -4px rgba(0,0,0,.12);opacity:0;transform:translateX(6px) scale(.98);transform-origin:right center;transition:opacity .2s ease,transform .3s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .stack-pop.on{opacity:1;transform:none}
 .stack-pop .sp-k{font-weight:600;font-size:15px;color:var(--ink)}
 .stack-pop .sp-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0}
@@ -2223,7 +2223,7 @@ const ys=[40,102,165,228,290];
   });
   box.innerHTML=html;
 })();
-$('branches').innerHTML=items.map(([it,sub],i)=>{const y=ys[i],d=`M485 165 C 575 165, 600 ${y}, 690 ${y}`;return `<g class="br-g" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog"><rect x="690" y="${y-20}" width="270" height="46" fill="transparent"/><path class="ln" d="${d}"/><path class="flow" style="animation-delay:${i*.5}s" d="${d}"/><circle class="fillink" cx="694" cy="${y}" r="5"/><text x="712" y="${y+1}">${it}</text><text class="sm" x="712" y="${y+18}">${sub}</text></g>`;}).join('');
+$('branches').innerHTML=items.map(([it,sub],i)=>{const y=ys[i],d=`M485 165 C 575 165, 600 ${y}, 690 ${y}`;return `<g class="br-g" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog"><rect x="680" y="${y-31}" width="290" height="62" fill="transparent"/><path class="ln" d="${d}"/><path class="flow" style="animation-delay:${i*.5}s" d="${d}"/><circle class="fillink" cx="694" cy="${y}" r="5"/><text x="712" y="${y+1}">${it}</text><text class="sm" x="712" y="${y+18}">${sub}</text></g>`;}).join('');
 
 /* working stack: hover or tap a discipline to see the tools and where I have used them */
 (function(){ const wrap=$('stackWrap'), pop=$('stackPop'), svg=wrap&&wrap.querySelector('svg'); if(!svg) return;
@@ -2241,7 +2241,7 @@ $('branches').innerHTML=items.map(([it,sub],i)=>{const y=ys[i],d=`M485 165 C 575
   const show=i=>{ if(mob()) return; clearTimeout(hideT); if(i===cur&&!pop.hidden) return; cur=i; const d=D[i], ys=[40,102,165,228,290];
     pop.innerHTML=`<div class="sp-tools">${d.tools.map(t=>`<span>${t}</span>`).join('')}</div>`;
     pop.hidden=false; const sr=svg.getBoundingClientRect(), wr=wrap.getBoundingClientRect(), sc=sr.width/1000, sx=sr.left-wr.left, sy=sr.top-wr.top;
-    const vb=svg.viewBox.baseVal; let left=sx+(712-vb.x)*(sr.width/vb.width), top=sy+(ys[i]+24-vb.y)*(sr.width/vb.width); const pw=pop.offsetWidth; if(left+pw>wr.width-8) left=Math.max(8,wr.width-pw-8);
+    const vb=svg.viewBox.baseVal, k=sr.width/vb.width, pw=pop.offsetWidth, ph=pop.offsetHeight; let left=sx+(672-vb.x)*k-pw, top=sy+(ys[i]-vb.y)*k-ph/2; left=Math.max(8,left); top=Math.max(sy,Math.min(top,sy+sr.height-ph));
     pop.style.left=left+'px'; pop.style.top=top+'px'; requestAnimationFrame(()=>pop.classList.add('on'));
     svg.querySelectorAll('.br-g').forEach(g=>{ const on=+g.dataset.i===i; g.classList.toggle('open',on); g.setAttribute('aria-expanded',on); }); };
   const hide=()=>{ hideT=setTimeout(()=>{ pop.classList.remove('on'); cur=-1; svg.querySelectorAll('.br-g').forEach(g=>{g.classList.remove('open');g.setAttribute('aria-expanded','false');}); setTimeout(()=>{ if(cur<0) pop.hidden=true; },250); },180); };
