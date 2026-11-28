@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Canvas That Reads the Room · Murtuza</title>
+<meta name="description" content="A product concept for Adobe Firefly I wrote in April 2026, what Adobe shipped in the seven months after, and the gap that is still open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F4F4F2;--card:#FFFFFF;--soft:#F6F6F4;--ink:#0E0E10;--ink-2:#4E4E55;--ink-3:#77777F;--line:#E7E7E3;--line-2:#D8D8D3;
+  --accent:#3455FA;--ok:#13895A;--ok-bg:#E6F5EE;--warn:#A86A00;--warn-bg:#FBF1DE;--no:#B4372F;--no-bg:#FBE9E7;
+  --serif:"Instrument Serif",Georgia,serif;--sans:"DM Sans",ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0C;--card:#141418;--soft:#1A1A1F;--ink:#EDEDF0;--ink-2:#B6B6BE;--ink-3:#8F8F99;--line:#25252C;--line-2:#35353D;
+  --accent:#7F93FF;--ok:#4CC38A;--ok-bg:#12271D;--warn:#E3A93F;--warn-bg:#2A2111;--no:#F07A70;--no-bg:#2C1513;}}
+:root[data-theme="dark"]{--bg:#0A0A0C;--card:#141418;--soft:#1A1A1F;--ink:#EDEDF0;--ink-2:#B6B6BE;--ink-3:#8F8F99;--line:#25252C;--line-2:#35353D;
+  --accent:#7F93FF;--ok:#4CC38A;--ok-bg:#12271D;--warn:#E3A93F;--warn-bg:#2A2111;--no:#F07A70;--no-bg:#2C1513}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:14px;color:var(--ink-3)}
+.top a{text-decoration:none;border-bottom:1px solid var(--line-2)}
+header{padding:48px 0 34px;border-bottom:1px solid var(--line)}
+.kick{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6.4vw,64px);line-height:1.02;letter-spacing:-.01em;margin-top:14px}
+h1 em{color:var(--ink-3)}
+.dek{font-size:clamp(17px,2vw,19px);color:var(--ink-2);margin-top:18px;max-width:640px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13.5px;color:var(--ink-3)}
+.tldr{margin:34px 0 0;padding:20px 22px;background:var(--card);border:1px solid var(--line)}
+.tldr b{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:500}
+.tldr p{color:var(--ink-2);font-size:16px}
+section{padding:46px 0 6px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,36px);line-height:1.1;letter-spacing:-.005em}
+h2 small{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+section>p,section>ul,section>ol{margin-top:14px;color:var(--ink-2)}
+section li{margin-top:8px}
+section li b,section p b{color:var(--ink);font-weight:500}
+blockquote{margin:20px 0 0;padding:4px 0 4px 18px;border-left:2px solid var(--accent);font-family:var(--serif);font-size:24px;line-height:1.3;color:var(--ink)}
+blockquote cite{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--ink-3);margin-top:8px}
+/* five-switch diagram */
+.eq{margin-top:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.eq div{background:var(--card);border:1px solid var(--line);padding:12px 12px 14px}
+.eq i{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.eq b{display:block;font-size:14.5px;line-height:1.3;margin-top:4px;font-weight:500}
+.eq span{display:block;font-size:12.5px;line-height:1.4;color:var(--ink-3);margin-top:6px}
+.eq-r{margin-top:10px;font-size:14px;color:var(--ink-3)}
+.eq-r b{color:var(--ink);font-weight:500}
+/* evidence */
+.ev{margin-top:20px;display:grid;gap:10px}
+.ev a{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
+.ev a:hover{border-color:var(--ink-3)}
+.ev b{font-weight:500;font-size:15px}
+.ev span{display:block;font-size:13px;color:var(--ink-3);margin-top:2px}
+/* mock */
+.mock{margin-top:22px;background:var(--card);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;font-size:14px}
+.mock-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.mock-h b{color:var(--ink);font-weight:500;font-size:14px}
+.mode{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.tog{width:30px;height:17px;border-radius:9px;background:var(--accent);position:relative}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.step{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.step:last-of-type{border-bottom:0}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.step .t b{display:block;font-weight:500;color:var(--ink)}
+.step .t span{font-size:12.5px;color:var(--ink-3)}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap;font-weight:500}
+.pill.ok{color:var(--ok);background:var(--ok-bg)}.pill.warn{color:var(--warn);background:var(--warn-bg)}.pill.no{color:var(--no);background:var(--no-bg)}
+.fix{grid-column:2/4;font-size:12.5px;color:var(--ink-2);margin-top:-2px}
+.fix u{text-decoration:none;color:var(--accent);font-weight:500}
+.mock-f{padding:12px 16px;background:var(--soft);font-size:12.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cap{margin-top:10px;font-size:13px;color:var(--ink-3)}
+/* changes + metrics */
+.ch{margin-top:18px;display:grid;gap:12px;counter-reset:c}
+.ch div{padding:16px 18px;background:var(--card);border:1px solid var(--line)}
+.ch div::before{counter-increment:c;content:"0" counter(c);font-family:var(--mono);font-size:11.5px;color:var(--accent)}
+.ch b{display:block;font-weight:500;margin-top:4px}
+.ch p{color:var(--ink-2);font-size:15.5px;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-top:1px solid var(--line)}
+th{font-weight:500;width:26%;color:var(--ink)}
+td{color:var(--ink-2)}
+.key{margin-top:18px;padding:18px 20px;border:1px solid var(--accent);background:var(--card)}
+.key b{font-weight:500;color:var(--ink)}
+.key p{color:var(--ink-2);font-size:15.5px}
+.src{margin-top:16px;font-size:13.5px;color:var(--ink-3);padding-left:18px}
+.src li{margin-top:6px}
+footer{margin-top:56px;padding:26px 0 60px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:680px){.eq{grid-template-columns:1fr 1fr}.eq div:last-child{grid-column:1/3}.step{grid-template-columns:18px 1fr}.step .pill{grid-column:2;justify-self:start}.fix{grid-column:2}th{width:34%}}
+</style>
+<style>
+.shot{margin-top:22px;padding:22px 24px;background:var(--ink);color:var(--bg);font-family:var(--serif);font-size:clamp(22px,2.8vw,28px);line-height:1.3}
+.shot small{display:block;font-family:var(--sans);font-size:14px;line-height:1.5;opacity:.7;margin-top:10px}
+.tri{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tri div{background:var(--card);border:1px solid var(--line);padding:16px}
+.tri i{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--accent)}
+.tri b{display:block;font-weight:500;margin-top:4px}
+.tri p{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin-top:6px}
+.st{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500;white-space:nowrap;display:inline-block}
+.st.ok{color:var(--ok);background:var(--ok-bg)}.st.warn{color:var(--warn);background:var(--warn-bg)}.st.no{color:var(--no);background:var(--no-bg)}
+td .st{margin-top:6px}
+.cmp th{width:22%}
+.gens{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.gens span{aspect-ratio:4/3;border-radius:8px;position:relative;overflow:hidden}
+.g1{background:linear-gradient(135deg,#ff4fd8,#29e7ff 60%,#ffe14d)}
+.g2{background:linear-gradient(160deg,#1d3b5c,#3e7ca6 55%,#d9e6ef)}
+.g3{background:linear-gradient(150deg,#ff5f3d,#ffb24d 50%,#7a2bff)}
+.gens span.x{outline:2px solid var(--no);outline-offset:-2px}
+.gens span.x::after{content:"Not this";position:absolute;left:8px;top:8px;font-size:11px;font-weight:500;background:var(--card);color:var(--no);padding:2px 8px;border-radius:999px}
+.why{padding:0 16px 14px}
+.why p{font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2)}
+.chips span.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mem{padding:12px 16px;background:var(--soft);border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mem u{text-decoration:none;color:var(--accent);font-weight:500}
+@media (max-width:680px){.tri{grid-template-columns:1fr}.cmp th{width:30%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="https://murtuzabuilds.com">← murtuzabuilds.com</a><span>Product thinking 01</span></div>
+
+  <header>
+    <div class="kick">Adobe Firefly · concept, April 2026 · revisited November 2026</div>
+    <h1>The canvas that <em>reads the room.</em></h1>
+    <p class="dek">In April 2026 I wrote a product concept for Firefly: creative AI that understands what you're making before you type. Over the next seven months, Adobe shipped a good part of it. This is what they built, where they made a better call than I did, and the one gap that's still open.</p>
+    <div class="meta"><span>Murtuza</span><span>Concept written 30 April 2026</span><span>Adobe's releases are from public announcements and documentation. I haven't used the newest features directly.</span></div>
+    <div class="tldr"><b>In one line</b><p>Firefly now remembers what you like. It still doesn't remember what you rejected, or why. For one creator at midnight, that second kind of memory is the one that saves the evening.</p></div>
+  </header>
+
+  <section>
+    <h2><small>01 · Where it started</small>A context failure, not a quality one.</h2>
+    <div class="shot">At midnight, building a pitch deck, I changed a Firefly prompt seventeen times. The tool never asked what I was making, who it was for, or what the deadline was. It just waited.<small>From my original brief. Not a quality failure. A context failure, the kind that never shows up until it disappears.</small></div>
+    <p>That's the problem I wanted to name. Image quality was already excellent. What was missing was everything around the prompt: the client, the brand, the deadline, and every version I'd already said no to.</p>
+  </section>
+
+  <section>
+    <h2><small>02 · What I proposed</small>A context layer that travels with you.</h2>
+    <p>Creative tools shouldn't just generate. They should remember. My concept read three signals before you type a word:</p>
+    <div class="tri">
+      <div><i>01</i><b>Project context</b><p>Read the brief and deadline, so a fintech pitch and a social campaign start from different defaults.</p></div>
+      <div><i>02</i><b>Brand memory</b><p>Use the brand's assets, colors and type, so outputs start inside the brand instead of fighting it.</p></div>
+      <div><i>03</i><b>Iteration history</b><p>Remember what you rejected and why, so you stop re-prompting the same correction.</p></div>
+    </div>
+    <p>The strategic bet was that the moat in creative AI would move from model quality to intelligence that gets better every time you say no.</p>
+  </section>
+
+  <section>
+    <h2><small>03 · What Adobe shipped</small>Seven months later.</h2>
+    <table class="cmp">
+      <tr><th>Project context</th><td>Firefly Design's assistant can read a creative brief and flag a spec that contradicts itself, shown at MAX in November. Enterprise brief tools in Workfront and GenStudio are announced, some for early 2027.<br><span class="st warn">Partly shipped · no deadlines yet</span></td></tr>
+      <tr><th>Brand memory</th><td>Brand kits inside the Firefly AI Assistant, built from a description, a logo or a PDF, in beta. Brand Intelligence, a continuously learning brand engine, for enterprise GenStudio teams.<br><span class="st warn">Shipped for enterprise · beta for individuals</span></td></tr>
+      <tr><th>Iteration history</th><td>Assistant Memory saves lasting creative preferences, like a favorite palette or a minimal style, and lets you view, edit and delete them. Adobe's FAQ says it doesn't keep one-time corrections, like asking for something bluer, or ideas you tried and didn't continue with. Only enterprise Brand Intelligence learns from rejections.<br><span class="st no">Open for individual creators</span></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><small>04 · Where Adobe made the better call</small>Three things I'd change in my own brief.</h2>
+    <ul>
+      <li><b>Rejection learning started in enterprise, and that's right.</b> Enterprise teams already produce structured rejections in review and approval cycles. Starting where the data already exists is smarter than asking individuals to explain every no.</li>
+      <li><b>Memory is visible and deletable.</b> My brief didn't address consent at all. A tool that reads your briefs and remembers your choices has to let you see and remove what it knows. Adobe built that in from the start.</li>
+      <li><b>Brand kits don't need setup.</b> I assumed brand memory would come from Creative Cloud Libraries. Adobe lets you build a kit from a logo or a PDF, which is a lower bar for the freelancer who never organized a library.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><small>05 · What's still open</small>Remembering the no.</h2>
+    <p>Preferences tell a tool where to start. Rejections tell it where not to go, and they carry more information per moment. "Not this, too busy" narrows the next attempt faster than any saved style can.</p>
+    <p>Today an individual creator's rejections vanish when they move on. That's exactly the loop in my midnight story: the same correction, typed seventeen times, because nothing kept it.</p>
+    <p><b>My sharpened proposal:</b> when you skip an output, Firefly offers one optional tap to say why. The reason lives in the project's memory, shapes the next generation, and shows up as one plain line you can edit or clear.</p>
+    <div class="mock" role="img" aria-label="Concept mock: a rejected output with one-tap reasons, and a memory line on the next generation">
+      <div class="mock-h"><b>Pitch deck · hero visual</b><span>Firefly</span></div>
+      <div class="gens"><span class="g1 x"></span><span class="g2"></span><span class="g3"></span></div>
+      <div class="why"><p>Not this one. Want to say why? Optional, one tap.</p>
+        <div class="chips"><span class="on">Too busy</span><span>Off-brand colors</span><span>Wrong mood</span><span>Wrong format</span><span>Something else</span></div></div>
+      <div class="mem"><span>Next generation is steering away from: busy compositions, neon tones (from 2 rejections in this project)</span><span><u>Edit</u> · <u>Clear</u></span></div>
+    </div>
+    <p class="cap">Concept mock, my own design.</p>
+  </section>
+
+  <section>
+    <h2><small>06 · How I'd measure it</small>Count the re-prompts.</h2>
+    <table>
+      <tr><th>North star</th><td>Prompts per kept asset. My midnight was 17. If rejection memory works, this number falls for people who use it.</td></tr>
+      <tr><th>Success</th><td>A clear drop in re-prompts per kept asset for projects with rejection memory on, against projects without it.</td></tr>
+      <tr><th>Adoption</th><td>Share of rejections that get a reason. If it's near zero, the tap is too much work and the idea needs another input, such as reading what you did next.</td></tr>
+      <tr><th>Guardrail</th><td>Variety in outputs doesn't collapse. Memory should steer away from what you rejected, not trap you in one safe style.</td></tr>
+      <tr><th>Trust</th><td>The share of people turning memory off or clearing it stays flat. A rise means it's remembering the wrong things.</td></tr>
+    </table>
+    <div class="key"><p><b>The test I'd write first.</b> 40 projects, each with a rejection and its reason. For each, does the next generation respect the reason? Bringing back something the person already rejected counts as its own failure, separate from a weak image, because it's the exact moment a creator stops trusting the tool.</p></div>
+  </section>
+
+  <section>
+    <h2><small>07 · What I don't know</small>Where an insider would correct me.</h2>
+    <ul>
+      <li><b>Whether creators will tap a reason at all.</b> People rarely explain a no. The design has to work even when most rejections come without one.</li>
+      <li><b>What Projects already does.</b> Adobe's Projects feature, for persistent context, is in private beta. It may already carry some of this.</li>
+      <li><b>The cost.</b> Steering every generation with project memory adds work per request. I don't know how much, and it matters at Firefly's scale.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><small>Sources</small>Adobe's releases, read November 2026.</h2>
+    <ol class="src">
+      <li><a href="https://helpx.adobe.com/firefly/web/firefly-ai-assistant/firefly-ai-assistant-memory-faq.html" target="_blank" rel="noopener">Adobe Help: Firefly AI Assistant memory FAQ</a></li>
+      <li><a href="https://news.adobe.com/news/2026/04/adobe-introduces-brand-intelligence" target="_blank" rel="noopener">Adobe: Introduces Brand Intelligence (April 2026)</a></li>
+      <li><a href="https://blog.adobe.com/en/publish/2026/06/18/adobe-firefly-introduces-new-agentic-capabilities-and-an-upgraded-creative-ai-studio-built-for-the-way-you-work" target="_blank" rel="noopener">Adobe Blog: Firefly agentic capabilities (June 2026)</a></li>
+      <li><a href="https://www.digitaltrends.com/computing/adobe-max-2026-firefly-creative-cloud-ai/" target="_blank" rel="noopener">Digital Trends: Adobe MAX 2026</a></li>
+      <li><a href="https://www.feisworld.com/blog/adobe-max-2026-firefly-whats-available-now" target="_blank" rel="noopener">Feisworld: Firefly after MAX 2026</a></li>
+      <li><a href="https://www.techtarget.com/news/adobe-marketing-ai-promises-speed-but-theres-no-accounting-for-taste/874231/" target="_blank" rel="noopener">TechTarget: Adobe marketing AI</a></li>
+    </ol>
+  </section>
+
+  <footer><span>Murtuza · Product thinking 01</span><a href="https://murtuzabuilds.com">murtuzabuilds.com</a></footer>
+</div>
+</body>
+</html>
