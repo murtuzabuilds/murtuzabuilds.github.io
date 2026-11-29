@@ -2326,7 +2326,7 @@ const PROJECTS=[
   did:['Raised retrieval hit rate from 78% to 93% for a RAG regulatory verification product (1M+ records, 117 agencies including the FDA) by building a 150-query eval set and defining a scheduled scraping pipeline that replaced stale records.','Turned feedback from 20+ enterprise accounts into a 4-category commercial intelligence taxonomy and PRD, earning approval to build it into the core platform as a new enterprise tier.'],
   calls:['<b>Fix the data before the model.</b> Measuring misses showed most came from stale records, so the fix went into keeping agency data current.','<b>Define the pipeline.</b> I decided which agency sources it covers, how often each one refreshes, which fields it captures, how a superseded version is replaced, and how a successful run is checked.','<b>Check against real answers.</b> The compliance manager confirmed the correct source for each of the 150 eval queries. Validation also used fresh generated questions, and answer accuracy was checked alongside retrieval hit rate.'],
   tags:['AI product','RAG','Data pipeline','Evals','PRD'],media:[]},
- {id:'winloss',cat:'ai',org:'MBA Capstone · Google',year:'2026',color:'c2',motif:'bars',type:'AI product',title:'AI Win/Loss Analytics',
+ {id:'winloss',href:'winloss/',cat:'ai',org:'MBA Capstone · Google',year:'2026',color:'c2',motif:'bars',type:'AI product',title:'AI Win/Loss Analytics',
   role:'AI Product Manager (MBA), with four MS in Computer Science engineers. Sponsored by Google.',when:'Sep 2026 to present',
   blurb:'An AI-assisted workspace that shows revenue leaders why deals are lost, with the evidence behind each reason.',
   kpi:['3 hrs → 40 min','lost-deal analysis in user tests'],
@@ -2843,7 +2843,7 @@ function updRail(){ const m=caseScroll.scrollHeight-caseScroll.clientHeight; $('
   const first=secs[0].getBoundingClientRect(), lastS=secs[secs.length-1].getBoundingClientRect(); const f=Math.max(0,Math.min(1,(mid-first.top)/(lastS.bottom-first.top)));
   rail.style.setProperty('--f',f); rail.querySelectorAll('a').forEach((a,i)=>{a.classList.toggle('on',i===act); a.classList.toggle('done',i<act);}); secs.forEach((s,i)=>s.classList.toggle('on',i<=act)); }
 
-function openCase(id){ try{ var _p=PROJECTS.find(function(x){return x.id===id;}); if(_p&&window.opEvent) opEvent('Pull up '+_p.title+' for a visitor'); }catch(e){} cReturn=document.activeElement; caseEl.hidden=false; document.body.style.overflow='hidden'; renderCase(id); setTimeout(()=>$('caseClose').focus(),40); }
+function openCase(id){ var _h=PROJECTS.find(function(x){return x.id===id&&x.href;}); if(_h){ location.href=_h.href; return; } try{ var _p=PROJECTS.find(function(x){return x.id===id;}); if(_p&&window.opEvent) opEvent('Pull up '+_p.title+' for a visitor'); }catch(e){} cReturn=document.activeElement; caseEl.hidden=false; document.body.style.overflow='hidden'; renderCase(id); setTimeout(()=>$('caseClose').focus(),40); }
 function closeCase(){ cleanMods(); caseEl.hidden=true; document.body.style.overflow=''; scenes.splice(0,scenes.length,...scenes.filter(s=>s.cv.isConnected&&!caseEl.contains(s.cv))); caseScroll.innerHTML=''; try{ history.replaceState(null,'','#portfolio'); }catch(e){} if(cReturn&&cReturn.focus) cReturn.focus(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-open]'); if(b){ e.preventDefault(); openCase(b.dataset.open); return; } const g=e.target.closest('[data-goto]'); if(g){ renderCase(g.dataset.goto); } });
 $('caseClose').addEventListener('click',closeCase);
