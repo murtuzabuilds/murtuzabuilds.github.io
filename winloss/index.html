@@ -102,6 +102,8 @@ td{color:var(--ink2)}td:first-child{color:var(--ink);width:36%}
 .next{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}
 .next li{border-top:1px solid var(--line2);padding-top:18px}
 .next h3{font-size:17px;font-weight:600;margin:0 0 6px}.next p{color:var(--ink2);font-size:15px;margin:0}
+h1,h2,h3,.dek,.lede,.t,q{text-wrap:balance}
+p,li,dd,td,.res span,.keys span{text-wrap:pretty}
 footer{margin-top:100px;padding:30px 0 60px;border-top:1px solid var(--line);color:var(--ink3);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--ink2)}
 @media (max-width:900px){.res,.split,.who,.disc,.dec,.scope,.eval,.team,.next,.keys{grid-template-columns:1fr}.dec.flip .txt{order:0}.scope div{border-left:0;border-top:1px solid var(--line)}.scope div:first-child{border-top:0}.next{gap:18px}.who>div{padding-right:0}section{padding-top:76px}.hero{padding-top:64px}.split,.disc,.eval{gap:32px}}
@@ -139,8 +141,8 @@ footer a{color:var(--ink2)}
       <ul class="gaps"><li><b>Fragmented.</b> Context sits in many places.</li><li><b>Manual.</b> Patterns mean reading deal by deal.</li><li><b>Narrow.</b> Leaders need patterns, not single deals.</li></ul>
     </div>
     <div class="stats">
-      <div><b>15%</b><p>of 1,000 closed-lost deals had a CRM loss reason that matched what the buyer said in an interview.</p><small><a href="https://www.clozd.com/blog/5-lies-your-crm-is-telling-you-about-your-buyers" target="_blank" rel="noopener">Clozd analysis</a> · vendor research</small></div>
-      <div><b>44%</b><p>of CRM closed-lost reasons record an outcome, like "Lost to competitor," instead of a reason.</p><small><a href="https://www.clozd.com/blog/5-lies-your-crm-is-telling-you-about-your-buyers" target="_blank" rel="noopener">Clozd analysis</a> · vendor research</small></div>
+      <div><b>15%</b><p>of 1,000 closed-lost deals had a CRM loss reason that matched what the buyer said in an interview.</p></div>
+      <div><b>44%</b><p>of CRM closed-lost reasons record an outcome, like "Lost to competitor," instead of a reason.</p></div>
     </div>
   </div>
   <div class="who">
@@ -255,5 +257,9 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <div class="wrap"><footer><span>Murtuza · AI Win/Loss Analytics · MBA capstone sponsored by Google</span><a href="https://murtuzabuilds.com">murtuzabuilds.com</a></footer></div>
+<script>
+/* keep the last two words of every text block together, so no line ends with one word */
+document.querySelectorAll('h1,h2,h3,p,li,dd,td,q,.res span,.keys span').forEach(function(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,last=null;while(n=w.nextNode()){if(n.data.trim())last=n}if(!last)return;var t=last.data.replace(/\s+$/,''),i=t.lastIndexOf(' ');if(i>0&&t.split(' ').length>1)last.data=t.slice(0,i)+'\u00A0'+t.slice(i+1)+last.data.slice(t.length)});
+</script>
 </body>
 </html>
