@@ -18,16 +18,16 @@ a{color:var(--acc)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:14px 28px;background:rgba(12,23,20,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav b{font-weight:600;font-size:14px;letter-spacing:.02em}nav .sp{flex:1}
-nav a{font:12px var(--mono);letter-spacing:.06em;color:var(--ink2);text-decoration:none}
+nav a{font-size:14px;color:var(--ink2);text-decoration:none}
 /* hero */
 .hero{padding:110px 0 60px;text-align:center}
-.eyebrow{font:12px var(--mono);letter-spacing:.2em;color:var(--ink3);text-transform:uppercase}
+.eyebrow{font-size:15px;color:var(--ink3)}
 .eyebrow b{color:var(--ink);font-weight:500}
 h1{font:400 clamp(44px,7vw,92px)/1 var(--serif);letter-spacing:-.01em;margin:22px 0 18px}
 h1 em{color:var(--acc)}
 .dek{font-size:clamp(17px,1.9vw,21px);color:var(--ink2);max-width:760px;margin:0 auto}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:34px auto 0;max-width:900px}
-.meta div{text-align:left}.meta small{display:block;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}.meta span{font-size:15px}
+.meta div{text-align:left}.meta small{display:block;font-size:13px;color:var(--ink3)}.meta span{font-size:15px}
 .shot{margin:56px auto 0;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px -40px rgba(47,217,180,.25)}
 .shot img{display:block;width:100%;height:auto}
 .cap{font-size:13px;color:var(--ink3);margin-top:12px;text-align:center}
@@ -48,7 +48,7 @@ p{margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .card h3{font-size:17px;font-weight:600;margin:0 0 8px}
 .card p{color:var(--ink2);font-size:15px;margin:0}
-.k{font:11px var(--mono);letter-spacing:.12em;color:var(--ink3);text-transform:uppercase;display:block;margin-bottom:8px}
+.k{font-size:13.5px;color:var(--ink3);display:block;margin-bottom:6px}
 .stat b{display:block;font:400 44px/1 var(--serif);color:var(--ink)}
 .stat p{margin-top:10px}.stat small{display:block;margin-top:12px;font-size:12px;color:var(--ink3)}
 .stat small a{color:var(--ink3)}
@@ -65,7 +65,7 @@ ul.tick li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;hei
 .fig .shot{margin-top:0}
 .fig h3{font-size:19px;font-weight:600;margin:0 0 6px}
 .fig .fp{color:var(--ink2);max-width:760px;margin-bottom:18px}
-.fig .n{font:12px var(--mono);color:var(--acc);letter-spacing:.1em}
+.fig .n{font-size:14px;color:var(--acc)}
 /* decisions */
 .dec{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
 .dec div{background:var(--card);padding:20px}.dec div p{color:var(--ink2);font-size:15px;margin:0}
@@ -77,7 +77,7 @@ ul.tick li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;hei
 /* risk table */
 table{width:100%;border-collapse:collapse;margin-top:10px}
 th,td{text-align:left;vertical-align:top;padding:16px 14px;border-top:1px solid var(--line);font-size:15px}
-th{font:11px var(--mono);letter-spacing:.12em;color:var(--ink3);text-transform:uppercase;font-weight:400}
+th{font-size:13.5px;color:var(--ink3);font-weight:400}
 td{color:var(--ink2)}td:first-child{color:var(--ink);width:36%}
 /* credits */
 .team{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
@@ -113,8 +113,7 @@ footer a{color:var(--ink2)}
   </div>
 </div></header>
 
-<section id="snapshot"><div class="wrap">
-  <div class="label">PM snapshot</div>
+<section id="snapshot" style="padding-top:14px"><div class="wrap">
   <div class="snap">
     <div><span class="k">Primary users</span><p>Sales leaders and sales managers</p></div>
     <div><span class="k">Secondary user</span><p>Revenue operations analysts</p></div>
@@ -125,7 +124,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="problem"><div class="wrap">
-  <div class="label">01 &nbsp;The problem</div>
   <h2>The CRM says price. <em>The buyer usually meant something else.</em></h2>
   <p class="lede">Sales teams know which deals they lost. Knowing why takes hours: the reasons sit across CRM records, sales notes, call notes and customer feedback, and the reason a seller logs is not always the one that decided the deal.</p>
   <div class="cols c3" style="margin-top:30px">
@@ -136,7 +134,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="users"><div class="wrap">
-  <div class="label">02 &nbsp;Who it is for</div>
   <h2>Three people, <em>one question.</em></h2>
   <div class="quote">"When reviewing deal outcomes, help me understand why opportunities are won or lost so I can identify recurring patterns and make better-informed commercial decisions."</div>
   <div class="cols c3">
@@ -147,7 +144,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="discovery"><div class="wrap">
-  <div class="label">03 &nbsp;Discovery</div>
   <h2>22 interviews <em>before a single screen.</em></h2>
   <p class="lede">I led stakeholder interviews using jobs-to-be-done and voice-of-customer methods, to learn how deal reviews really happen before deciding what AI should do in them.</p>
   <div class="cols c2" style="margin-top:26px">
@@ -157,19 +153,17 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="product"><div class="wrap">
-  <div class="label">04 &nbsp;The product</div>
   <h2>A workspace for the deal, <em>evidence for every reason.</em></h2>
   <p class="lede">Four capabilities, straight from the PRD. The AI suggests; the evidence is always one click away; a person decides.</p>
-  <div class="fig"><span class="n">FIG 01 · DEAL WORKSPACE</span><h3>Everything about a deal, in one place</h3><p class="fp">Outcome, segment, competitor and the reason logged in the CRM, next to every piece of feedback. Each source is labeled, so a buyer's own words never get mixed up with a seller's note.</p><figure class="shot" style="margin:0"><img src="media/deal-workspace.webp" alt="Deal workspace: deal list, deal facts, labeled feedback sources and the AI analysis panel" width="2880" height="1800" loading="lazy"></figure></div>
-  <div class="fig"><span class="n">FIG 02 · EVIDENCE AND VALIDATION</span><h3>Every suggestion shows its work, and a person confirms it</h3><p class="fp">Each suggested driver carries a confidence level and highlights the exact lines it came from. A sales manager marks it confirmed, needs review or incorrect. Mixed evidence is flagged instead of hidden.</p><figure class="shot" style="margin:0"><img src="media/evidence-validation.webp" alt="Evidence view: highlighted source lines, suggested drivers with confidence, and confirm, needs review and incorrect controls" width="2880" height="1800" loading="lazy"></figure></div>
+  <div class="fig"><span class="n">Deal workspace</span><h3>Everything about a deal, in one place</h3><p class="fp">Outcome, segment, competitor and the reason logged in the CRM, next to every piece of feedback. Each source is labeled, so a buyer's own words never get mixed up with a seller's note.</p><figure class="shot" style="margin:0"><img src="media/deal-workspace.webp" alt="Deal workspace: deal list, deal facts, labeled feedback sources and the AI analysis panel" width="2880" height="1800" loading="lazy"></figure></div>
+  <div class="fig"><span class="n">Evidence and validation</span><h3>Every suggestion shows its work, and a person confirms it</h3><p class="fp">Each suggested driver carries a confidence level and highlights the exact lines it came from. A sales manager marks it confirmed, needs review or incorrect. Mixed evidence is flagged instead of hidden.</p><figure class="shot" style="margin:0"><img src="media/evidence-validation.webp" alt="Evidence view: highlighted source lines, suggested drivers with confidence, and confirm, needs review and incorrect controls" width="2880" height="1800" loading="lazy"></figure></div>
   <div class="cols c2" style="margin-top:34px">
-    <div class="fig" style="margin:0"><span class="n">FIG 03 · PATTERNS</span><h3>Stated reasons beside confirmed drivers</h3><p class="fp">What the CRM says next to what the evidence says, broken down by competitor. Small samples are labeled as small.</p><figure class="shot" style="margin:0"><img src="media/patterns-t.webp" alt="Patterns view" width="1440" height="900"></figure></div>
-    <div class="fig" style="margin:0"><span class="n">FIG 04 · LOSS REVIEW</span><h3>The ten-minute output</h3><p class="fp">A shareable review: stated reason, confirmed drivers, the evidence and open questions. This is what used to take hours.</p><figure class="shot" style="margin:0"><img src="media/loss-brief-t.webp" alt="Loss review brief" width="1440" height="900"></figure></div>
+    <div class="fig" style="margin:0"><span class="n">Patterns</span><h3>Stated reasons beside confirmed drivers</h3><p class="fp">What the CRM says next to what the evidence says, broken down by competitor. Small samples are labeled as small.</p><figure class="shot" style="margin:0"><img src="media/patterns-t.webp" alt="Patterns view" width="1440" height="900"></figure></div>
+    <div class="fig" style="margin:0"><span class="n">Loss review</span><h3>The ten-minute output</h3><p class="fp">A shareable review: stated reason, confirmed drivers, the evidence and open questions. This is what used to take hours.</p><figure class="shot" style="margin:0"><img src="media/loss-brief-t.webp" alt="Loss review brief" width="1440" height="900"></figure></div>
   </div>
   </div></section>
 
 <section id="decisions"><div class="wrap">
-  <div class="label">05 &nbsp;Product decisions</div>
   <h2>Three calls <em>that shaped the product.</em></h2>
   <div class="dec"><h3>Explainability over full automation</h3><div><span class="k">The question</span><p>Should the AI decide why a deal was lost, or suggest reasons with the evidence?</p></div><div class="on"><span class="k">The decision</span><p>Suggest, with evidence. Never present an AI conclusion as fact.</p></div><div><span class="k">Why</span><p>The reason a buyer states is not always the cause. Acting on the wrong reason costs more than reading the evidence.</p></div></div>
   <div class="dec"><h3>Explain closed deals before predicting open ones</h3><div><span class="k">The question</span><p>Should the first version forecast deal risk or explain outcomes?</p></div><div class="on"><span class="k">The decision</span><p>Explain outcomes. Forecasting is a later opportunity.</p></div><div><span class="k">Why</span><p>Prediction needs more data and validation. A trusted explanation workflow comes first, and is what prediction would be built on.</p></div></div>
@@ -177,17 +171,15 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="scope"><div class="wrap">
-  <div class="label">06 &nbsp;Scope</div>
   <h2>What made the MVP, <em>and what waited.</em></h2>
   <div class="cols c3 scope">
-    <div class="card p0"><span class="k" style="color:var(--acc)">P0 · core</span><ul><li>Deal feedback in one workspace</li><li>AI-assisted analysis</li><li>Loss-driver identification</li><li>Evidence behind every insight</li></ul></div>
-    <div class="card"><span class="k">P1 · next</span><ul><li>Win/loss trend views</li><li>Filters by competitor or industry</li><li>Validation of suggested drivers</li></ul></div>
-    <div class="card"><span class="k">Later · deliberately out</span><ul><li>Predictive deal risk</li><li>CRM integrations</li><li>Automated sales recommendations</li></ul></div>
+    <div class="card p0"><span class="k" style="color:var(--acc)">P0, core</span><ul><li>Deal feedback in one workspace</li><li>AI-assisted analysis</li><li>Loss-driver identification</li><li>Evidence behind every insight</li></ul></div>
+    <div class="card"><span class="k">P1, next</span><ul><li>Win/loss trend views</li><li>Filters by competitor or industry</li><li>Validation of suggested drivers</li></ul></div>
+    <div class="card"><span class="k">Later, deliberately out</span><ul><li>Predictive deal risk</li><li>CRM integrations</li><li>Automated sales recommendations</li></ul></div>
   </div>
 </div></section>
 
 <section id="evaluation"><div class="wrap">
-  <div class="label">07 &nbsp;Evaluation</div>
   <h2>Did it make the analysis <em>faster, and still right?</em></h2>
   <div class="cols c2">
     <div class="card"><span class="k">How the prototype was tested</span><p style="color:var(--ink)">Representative win/loss tasks: understand a lost deal and produce an evidence-backed summary.</p><ul class="tick"><li>Can users find the relevant loss drivers?</li><li>Can they trace each insight to its feedback?</li><li>Are the summaries clear and useful?</li></ul></div>
@@ -196,7 +188,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="risks"><div class="wrap">
-  <div class="label">08 &nbsp;Risks, designed in</div>
   <h2>Each risk in the PRD <em>has a feature that answers it.</em></h2>
   <table>
     <tr><th>Risk</th><th>How the product answers it</th></tr>
@@ -208,7 +199,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="team"><div class="wrap">
-  <div class="label">09 &nbsp;Team and credits</div>
   <h2>One MBA, four engineers, <em>sponsored by Google.</em></h2>
   <div class="team">
     <div class="card"><span class="k">AI Product Manager · MBA</span><b>Murtuza</b><p>Led discovery and the 22 interviews, synthesized the research, wrote the PRD, defined success metrics and MVP scope, and turned requirements into sprint priorities.</p></div>
@@ -219,7 +209,6 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="next"><div class="wrap">
-  <div class="label">10 &nbsp;What I would test next</div>
   <h2>Earn trust first, <em>then add reach.</em></h2>
   <div class="cols c3">
     <div class="card"><h3>Buyer interviews as a source</h3><p>Clozd's research ranks the buyer's own account above CRM notes and seller debriefs. Adding short buyer interviews would test whether confirmed drivers change.</p></div>
@@ -229,7 +218,7 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section id="sources"><div class="wrap">
-  <div class="label">Sources</div>
+  <h3 style="font-size:17px;font-weight:600;margin:0 0 6px">Sources</h3>
   <ol class="src">
     <li><a href="https://www.clozd.com/blog/5-lies-your-crm-is-telling-you-about-your-buyers" target="_blank" rel="noopener">Clozd: 5 lies your CRM is telling you about your buyers</a> (vendor research on closed-lost deals, cited for the 15% and 44% figures)</li>
     <li><a href="https://www.clozd.com/blog/win-loss-analysis-whats-the-best-source-of-win-loss-data" target="_blank" rel="noopener">Clozd: what's the best source of win-loss data</a></li>
