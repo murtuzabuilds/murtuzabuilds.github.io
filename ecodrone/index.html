@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04080b">
+<meta name="description" content="EcoDrone: drone habitat monitoring for Wisconsin agencies. Clean environmental data, ready when you need it.">
+<title>EcoDrone OS | Drone Habitat Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04080b;--bg2:#08111a;--glass:rgba(13,26,34,.62);--glass2:rgba(18,36,46,.72);
+  --line:rgba(120,240,210,.12);--line2:rgba(120,240,210,.22);
+  --ink:#e8f5f1;--ink2:#9fb6b0;--mute:#5f7772;
+  --cy:#3cf0d0;--lime:#b6ff5c;--amber:#ffb547;--red:#ff5d6c;--vio:#8f86ff;--sky:#4cb2ff;
+  --glow:0 0 0 1px rgba(60,240,208,.25),0 0 24px rgba(60,240,208,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 78% -10%,rgba(60,240,208,.10),transparent 60%),
+  radial-gradient(700px 500px at -5% 110%,rgba(143,134,255,.10),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(60,240,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(60,240,208,.05) 1px,transparent 1px);background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;letter-spacing:-.3px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(120,240,210,.15);border-radius:8px}
+
+/* boot */
+#boot{position:fixed;inset:0;z-index:100;background:#020507;display:grid;place-items:center;transition:opacity .6s}
+#boot.gone{opacity:0;pointer-events:none}
+.bootbox{width:min(440px,86vw);text-align:center}
+.bootlogo{width:84px;height:84px;margin:0 auto 22px;position:relative}
+.bootlogo svg{width:100%;height:100%}
+.bootlogo .ring{position:absolute;inset:-14px;border:1px solid rgba(60,240,208,.35);border-radius:50%;border-top-color:var(--cy);animation:spin 1.2s linear infinite}
+.boottitle{font-family:'Space Grotesk';font-size:24px;font-weight:700;letter-spacing:6px}
+.bootlines{font-family:'JetBrains Mono';font-size:11.5px;color:var(--ink2);margin:18px 0 14px;height:72px;text-align:left;padding-left:20%}
+.bootlines div{opacity:0;animation:in .3s forwards}
+.bootlines b{color:var(--cy);font-weight:500}
+.bootbar{height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.bootbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--lime));animation:load 1.7s ease forwards;box-shadow:0 0 12px var(--cy)}
+@keyframes load{to{width:100%}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes in{to{opacity:1}}
+
+/* shell */
+.app{display:grid;grid-template-columns:76px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:rgba(4,10,14,.7);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;z-index:5}
+.rlogo{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,var(--cy),var(--lime));display:grid;place-items:center;margin-bottom:16px;box-shadow:0 0 24px rgba(60,240,208,.35)}
+.rb{position:relative;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--mute);transition:.18s}
+.rb svg{width:21px;height:21px}
+.rb:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.rb.on{color:var(--cy);background:rgba(60,240,208,.08);box-shadow:inset 0 0 0 1px rgba(60,240,208,.25)}
+.rb.on::before{content:"";position:absolute;left:-14px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.rb .tip{position:absolute;left:58px;white-space:nowrap;background:#0d1a22;border:1px solid var(--line2);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink);opacity:0;pointer-events:none;transform:translateX(-4px);transition:.15s}
+.rb:hover .tip{opacity:1;transform:none}
+.rsp{flex:1}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(140deg,#2b4b55,#14262e);display:grid;place-items:center;font-weight:700;font-size:13px;border:1px solid var(--line2)}
+
+main{min-width:0;padding:16px 24px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.crumb{font-size:11px;font-family:'JetBrains Mono';color:var(--mute);letter-spacing:1.5px;text-transform:uppercase}
+.top h1{font-size:22px;font-weight:700;margin-top:2px}
+.sp{flex:1}
+.cmdk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;background:var(--glass);border:1px solid var(--line);min-width:260px;color:var(--mute);transition:.15s}
+.cmdk:hover{border-color:var(--line2);color:var(--ink2)}
+.kbd{margin-left:auto;font-family:'JetBrains Mono';font-size:10.5px;border:1px solid var(--line2);border-radius:6px;padding:2px 6px}
+.status{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:11px;color:var(--ink2);padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--glass)}
+.live{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(182,255,92,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(182,255,92,0)}100%{box-shadow:0 0 0 0 rgba(182,255,92,0)}}
+select.role{padding:9px 10px;border-radius:11px;background:var(--glass);border:1px solid var(--line);outline:0}
+select.role option{background:#0d1a22}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:11px;font-weight:700;font-size:13px;transition:.16s;white-space:nowrap}
+.btn.pri{background:linear-gradient(135deg,var(--cy),var(--lime));color:#04201a;box-shadow:0 6px 24px rgba(60,240,208,.25)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(60,240,208,.35)}
+.btn.gh{border:1px solid var(--line2);background:rgba(255,255,255,.02)}
+.btn.gh:hover{border-color:var(--cy);color:var(--cy)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 40%)}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.ph h3{font-size:14.5px;font-weight:600}
+.tag{font-family:'JetBrains Mono';font-size:10px;letter-spacing:1.2px;color:var(--mute);text-transform:uppercase}
+.corner{position:absolute;width:12px;height:12px;border-color:var(--cy);opacity:.6}
+.c1{top:8px;left:8px;border-top:1px solid;border-left:1px solid}.c2{top:8px;right:8px;border-top:1px solid;border-right:1px solid}
+.c3{bottom:8px;left:8px;border-bottom:1px solid;border-left:1px solid}.c4{bottom:8px;right:8px;border-bottom:1px solid;border-right:1px solid}
+
+.view{display:none}.view.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:11.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:6px}
+.kpi .v{font-family:'Space Grotesk';font-size:28px;font-weight:700;margin:6px 0 4px;letter-spacing:-1px}
+.kpi .v small{font-size:14px;color:var(--ink2);font-weight:500;margin-left:3px}
+.kpi .d{font-size:11.5px;font-weight:600;color:var(--lime)}
+.kpi .d.w{color:var(--amber)}
+.kpi svg.sk{position:absolute;right:12px;bottom:12px;opacity:.9}
+
+.g1{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+.g2{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin-top:12px}
+
+/* live flight */
+.flight{position:relative;height:100%;min-height:420px;display:flex;flex-direction:column}
+.fcanvas{position:relative;flex:1;margin:0 12px 12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#06100f}
+#fc{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none;font-family:'JetBrains Mono';font-size:10.5px;color:var(--cy);text-shadow:0 0 8px rgba(60,240,208,.6)}
+.hud.tl{left:12px;top:10px}.hud.tr{right:12px;top:10px;text-align:right}.hud.bl{left:12px;bottom:10px}.hud.br{right:12px;bottom:10px;text-align:right}
+.hud .big{font-size:15px;font-weight:700;color:#fff}
+.rec{display:inline-flex;align-items:center;gap:6px;color:var(--red);text-shadow:none}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.25);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:rgba(60,240,208,.14);color:var(--cy)}
+
+/* telemetry */
+.tele{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 14px 14px}
+.tm{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tm span{font-size:10.5px;color:var(--mute);font-family:'JetBrains Mono';letter-spacing:.8px;text-transform:uppercase}
+.tm b{display:block;font-family:'JetBrains Mono';font-size:17px;margin-top:3px;font-weight:500}
+.tm .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:7px;overflow:hidden}
+.tm .bar i{display:block;height:100%;background:var(--cy);box-shadow:0 0 8px var(--cy);transition:width .4s}
+.stream{margin:0 14px 14px;height:118px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:8px 10px;font-family:'JetBrains Mono';font-size:10.5px;line-height:1.75;color:var(--ink2);mask-image:linear-gradient(transparent,#000 30%)}
+.stream .ok{color:var(--lime)}.stream .wa{color:var(--amber)}.stream .cy{color:var(--cy)}
+
+/* map */
+.mapbox{padding:0 12px 12px;perspective:1100px}
+#map{width:100%;height:auto;display:block;transform:rotateX(18deg);transform-origin:50% 100%;transition:transform .6s}
+#map:hover{transform:rotateX(8deg)}
+.pin{cursor:pointer}
+.pin .halo{transition:.2s}
+.pin:hover .halo{r:16}
+.chips{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}
+.chip{padding:5px 11px;border-radius:20px;border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink2);transition:.15s}
+.chip.on{border-color:var(--cy);color:var(--cy);background:rgba(60,240,208,.08)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);cursor:pointer}
+.sw{width:32px;height:18px;border-radius:20px;background:rgba(255,255,255,.12);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#cfe;transition:.2s}
+.toggle.on .sw{background:var(--cy)}.toggle.on .sw::after{left:16px;background:#04201a}
+
+/* project list */
+.plist{padding:2px 8px 10px;max-height:360px;overflow:auto}
+.prow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px;border-radius:12px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.prow:hover{background:rgba(60,240,208,.05);border-color:var(--line)}
+.prow .t{font-weight:600}
+.prow .m{font-size:11.5px;color:var(--mute)}
+.prow .pb{grid-column:1/3;height:3px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.prow .pb i{display:block;height:100%;border-radius:3px}
+.pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;font-family:'JetBrains Mono';letter-spacing:.4px;align-self:center;white-space:nowrap}
+.p-ready{color:var(--lime);background:rgba(182,255,92,.1);border:1px solid rgba(182,255,92,.25)}
+.p-draft{color:var(--cy);background:rgba(60,240,208,.1);border:1px solid rgba(60,240,208,.25)}
+.p-rev{color:var(--amber);background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.25)}
+.p-live{color:var(--vio);background:rgba(143,134,255,.12);border:1px solid rgba(143,134,255,.3)}
+
+/* rings */
+.rings{display:flex;justify-content:space-around;padding:6px 10px 16px}
+.ring{text-align:center}
+.ring svg{width:92px;height:92px}
+.ring b{display:block;font-size:12px;margin-top:4px}
+.ring span{font-size:10.5px;color:var(--mute)}
+.feed{padding:2px 16px 12px}
+.fi{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.4}
+.fi:last-child{border:0}
+.fi .ic{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:12px}
+.fi time{margin-left:auto;font-family:'JetBrains Mono';font-size:10.5px;color:var(--mute);white-space:nowrap}
+
+/* ingest */
+.srcs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.src{padding:18px;cursor:pointer;transition:.2s}
+.src:hover{border-color:var(--line2);transform:translateY(-2px)}
+.src.sel{border-color:var(--cy);box-shadow:var(--glow)}
+.src .si{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(60,240,208,.1);color:var(--cy);margin-bottom:12px}
+.src h4{font-size:15px}
+.src p{color:var(--ink2);font-size:12.5px;margin-top:4px;line-height:1.5}
+.src .ft{font-family:'JetBrains Mono';font-size:10.5px;color:var(--mute);margin-top:10px}
+.drop{margin:0 16px 16px;border:1.5px dashed var(--line2);border-radius:16px;padding:34px;text-align:center;transition:.2s;background:rgba(0,0,0,.18)}
+.drop.over{border-color:var(--cy);background:rgba(60,240,208,.06);box-shadow:inset 0 0 40px rgba(60,240,208,.08)}
+.drop h3{font-size:18px;margin:10px 0 4px}
+.drop p{color:var(--ink2);margin-bottom:16px}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px 16px}
+.field label{display:block;font-size:10.5px;font-family:'JetBrains Mono';letter-spacing:.8px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);outline:0}
+.field input:focus,.field select:focus{border-color:var(--cy)}
+.field select option{background:#0d1a22}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:18px 16px 22px;position:relative}
+.node{position:relative;text-align:center;padding:0 6px}
+.node .nd{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--mute);transition:.3s;position:relative;z-index:2}
+.node b{font-size:12.5px;display:block}
+.node span{font-size:11px;color:var(--mute);display:block;margin-top:3px;min-height:30px}
+.node.act .nd{color:var(--cy);border-color:var(--cy);box-shadow:0 0 0 6px rgba(60,240,208,.08),0 0 26px rgba(60,240,208,.35)}
+.node.act .nd::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:1px solid var(--cy);border-top-color:transparent;animation:spin 1s linear infinite}
+.node.blk .nd{color:var(--red);border-color:var(--red);box-shadow:0 0 0 6px rgba(255,93,108,.1),0 0 26px rgba(255,93,108,.4)}.node.blk span{color:var(--red)}
+.node.done .nd{color:#04201a;background:var(--lime);border-color:var(--lime)}
+.node.done span{color:var(--ink2)}
+.link{position:absolute;top:45px;height:2px;background:rgba(255,255,255,.06);z-index:1;overflow:hidden}
+.link i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--cy) 0 8px,transparent 8px 16px);opacity:0;animation:flow .6s linear infinite}
+.link.on i{opacity:1}.link.done{background:var(--lime)}
+@keyframes flow{from{background-position:0}to{background-position:16px}}
+.lock{display:none;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);color:var(--amber);font-weight:600}
+body.viewer .lock{display:block}
+
+/* reports */
+.rgrid{display:grid;grid-template-columns:330px 1fr;gap:12px}
+.fmts{display:grid;gap:8px;padding:4px 14px 14px}
+.fmt{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;transition:.15s;text-align:left}
+.fmt:hover{border-color:var(--line2)}
+.fmt.on{border-color:var(--cy);background:rgba(60,240,208,.06)}
+.fmt .fx{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:700;font-size:11px;flex:none}
+.fmt b{display:block;font-size:13px}
+.fmt span{font-size:11.5px;color:var(--mute)}
+.doc{margin:4px 16px 16px;background:#f4f7f5;color:#13201b;border-radius:12px;padding:28px 32px 76px;min-height:460px;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.doc .dh{display:flex;justify-content:space-between;border-bottom:2px solid #13201b;padding-bottom:12px;margin-bottom:14px}
+.doc h2{font-size:21px;color:#0b1712}
+.doc h5{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#0f8a6f;margin:14px 0 6px}
+.doc p,.doc li{line-height:1.6;font-size:13px}
+.doc ul{padding-left:18px}
+.doc .sec{opacity:.08;transition:opacity .4s}
+.doc .sec.in{opacity:1}
+.doc table{width:100%;border-collapse:collapse;font-size:12px}
+.doc td,.doc th{border-bottom:1px solid #d9e2dd;padding:6px 4px;text-align:left}
+.stamp{position:absolute;right:26px;bottom:24px;border:2px solid #0f8a6f;color:#0f8a6f;border-radius:8px;padding:6px 12px;font-family:'JetBrains Mono';font-weight:700;font-size:11px;transform:rotate(-6deg);opacity:0;transition:.4s}
+.stamp.in{opacity:1}
+.checks{padding:0 14px 14px}
+.ck{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
+.ck b{color:var(--lime);font-family:'JetBrains Mono';font-weight:500}
+
+/* security */
+.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.role-c{padding:18px}
+.role-c.cur{border-color:var(--cy);box-shadow:var(--glow)}
+.role-c ul{list-style:none;margin-top:12px}
+.role-c li{font-size:12.5px;padding:5px 0;color:var(--ink2)}
+.role-c li.y::before{content:"●  ";color:var(--lime)}
+.role-c li.n::before{content:"○  ";color:var(--mute)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{text-align:left;font-family:'JetBrains Mono';font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);padding:10px 16px;border-bottom:1px solid var(--line)}
+table.t td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+table.t tr:last-child td{border:0}
+table.t tbody tr{transition:.15s}table.t tbody tr:hover{background:rgba(60,240,208,.04)}
+
+/* plan */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.plan{padding:22px}
+.plan .pr{font-family:'Space Grotesk';font-size:34px;font-weight:700;margin:10px 0 2px}
+.plan .pr small{font-size:14px;color:var(--ink2);font-weight:500}
+.plan ul{list-style:none;margin:14px 0 18px}
+.plan li{padding:5px 0;color:var(--ink2);font-size:12.5px}
+.plan li::before{content:"✓  ";color:var(--cy)}
+.plan.hl{border-color:var(--cy);box-shadow:var(--glow)}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(0,5,8,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;height:100vh;width:440px;max-width:100%;z-index:41;background:rgba(8,17,24,.96);border-left:1px solid var(--line2);transform:translateX(100%);transition:.35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhd{padding:22px;border-bottom:1px solid var(--line);position:relative}
+.dhd h2{font-size:21px;margin:6px 0 10px}
+.dbd{padding:18px 22px;overflow:auto;flex:1}
+.dft{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:8px}
+.x{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.st{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:12px;padding:10px}
+.st b{font-family:'Space Grotesk';font-size:20px;display:block}
+.st span{font-size:10.5px;color:var(--mute)}
+.find{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink2)}
+.find i{color:var(--cy);font-style:normal}
+.modal{position:fixed;left:50%;top:50%;z-index:42;width:560px;max-width:94vw;max-height:88vh;overflow:auto;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.25s;background:rgba(9,19,26,.97);border:1px solid var(--line2);border-radius:20px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.pal{top:16%;transform:translate(-50%,0);}
+.pal.on{transform:translate(-50%,0)}
+.pal input{width:100%;padding:18px 20px;background:none;border:0;border-bottom:1px solid var(--line);outline:0;font-size:15px}
+.pal .it{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;font-size:13px}
+.pal .it.on,.pal .it:hover{background:rgba(60,240,208,.08);color:var(--cy)}
+.pal .it small{margin-left:auto;color:var(--mute);font-family:'JetBrains Mono';font-size:10.5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);opacity:0;z-index:60;background:rgba(8,20,24,.96);border:1px solid var(--cy);color:var(--ink);padding:11px 16px;border-radius:12px;font-weight:600;transition:.25s;box-shadow:0 0 30px rgba(60,240,208,.2);display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast i{color:var(--cy);font-style:normal}
+.demo{font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:1px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+/* analysis theater */
+#an{position:fixed;inset:0;z-index:80;background:radial-gradient(1200px 700px at 55% 50%,#071a1c,#020608 70%);display:none}
+#an.on{display:block;animation:in .4s forwards}
+#anc{position:absolute;inset:0;width:100%;height:100%}
+.an-top{position:absolute;left:24px;right:24px;top:18px;display:flex;align-items:center;gap:14px;z-index:2}
+.an-top h2{font-size:18px}
+.an-steps{position:absolute;left:24px;top:84px;width:230px;z-index:2;display:grid;gap:8px}
+.as{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(5,14,18,.6);backdrop-filter:blur(8px);transition:.3s;opacity:.45}
+.as b{font-size:12.5px;display:flex;justify-content:space-between}
+.as span{font-size:11px;color:var(--ink2);display:block;margin-top:3px;line-height:1.4}
+.as.act{opacity:1;border-color:var(--cy);box-shadow:var(--glow)}
+.as.done{opacity:.9;border-color:rgba(182,255,92,.35)}
+.as.done b::after{content:"✓";color:var(--lime)}
+.an-stats{position:absolute;right:24px;top:84px;z-index:2;display:grid;grid-template-columns:repeat(2,130px);gap:8px}
+.an-stats .tm b{font-size:19px}
+.an-cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;text-align:center;width:min(760px,90vw)}
+.an-cap .k{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:2px;color:var(--cy)}
+.an-cap p{font-family:'Space Grotesk';font-size:19px;margin-top:6px;line-height:1.35;min-height:52px}
+.an-bar{height:2px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:12px;overflow:hidden}
+.an-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--lime));box-shadow:0 0 10px var(--cy)}
+@media(max-width:900px){.an-steps,.an-stats{display:none}}
+@media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}.g1,.g2,.rgrid{grid-template-columns:1fr}}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));width:100%;flex-direction:row;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:rgba(4,10,14,.92);z-index:30}
+ .rlogo,.rsp,.av,.rb .tip{display:none}
+ .rb{width:52px;height:46px}.rb.on::before{left:14px;right:14px;top:-7px;bottom:auto;width:auto;height:3px}
+ main{padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+ .top{flex-wrap:wrap;gap:8px;margin-bottom:12px}.top>div:first-child{flex:1 1 100%}.top .sp{display:none}
+ .top h1{font-size:21px}.crumb{font-size:9.5px;letter-spacing:1px}
+ .cmdk,.status{display:none}
+ select.role{flex:1;padding:10px}#pilotBtn{flex:1.4;justify-content:center}
+ .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -14px 12px;padding:0 14px 4px;scrollbar-width:none}.kpis::-webkit-scrollbar{display:none}
+ .kpi{flex:0 0 72%;scroll-snap-align:start}.kpi .v{font-size:26px}
+ .ph{flex-wrap:wrap;row-gap:8px}.ph .tag{flex:1 1 100%;order:3}
+ .flight{min-height:0}.fcanvas{flex:none;height:300px;margin:0 10px 10px}
+ .hud{font-size:9px}.hud .big{font-size:12px}.hud.bl{display:none}
+ .seg button{padding:5px 8px;font-size:11px}
+ .tele{grid-template-columns:1fr 1fr}.tm b{font-size:15px}
+ .stream{height:96px;font-size:9.5px}
+ #map{transform:none}#map:hover{transform:none}
+ .plist{max-height:none}
+ .rings svg{width:78px;height:78px}
+ .srcs,.sgrid,.plans,.form{grid-template-columns:1fr}
+ .src{display:grid;grid-template-columns:42px 1fr;column-gap:12px;padding:14px}.src .si{grid-row:span 3;margin:0}.src p{margin-top:2px}.src .ft{margin-top:6px}
+ .drop{padding:22px 16px;margin:0 12px 12px}.drop .btn{width:100%;justify-content:center;margin-top:8px}
+ .pipe{grid-template-columns:1fr;gap:10px;padding:6px 16px 18px}.link{display:none}
+ .node{display:flex;align-items:center;gap:14px;text-align:left;padding:0}.node .nd{margin:0;width:46px;height:46px;flex:none}.node span{min-height:0}
+ .rgrid{grid-template-columns:1fr}
+ .doc{margin:4px 10px 10px;padding:18px 16px 70px}.doc h2{font-size:18px}.doc .dh{gap:10px}.doc p,.doc li{font-size:12.5px}.doc table{font-size:11px}
+ .stamp{right:14px;bottom:16px}
+ table.t{display:block;overflow-x:auto;white-space:nowrap}
+ .drawer{width:100%}
+ .modal{width:94vw}.modal .form{grid-template-columns:1fr!important}
+ .pal{top:8%}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;font-size:12.5px}
+ .an-top{left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));flex-wrap:wrap;gap:8px}.an-top>div:first-child{flex:1 1 100%}.an-top h2{font-size:16px}
+ .an-top .sp{display:none}.an-top .btn{padding:8px 10px;font-size:12px;flex:1;justify-content:center}#anClose{flex:0 0 40px}
+ .an-cap{bottom:calc(14px + env(safe-area-inset-bottom))}.an-cap p{font-size:14px;min-height:58px}
+}
+</style>
+</head>
+<body>
+
+<div id="boot"><div class="bootbox">
+  <div class="bootlogo"><div class="ring"></div>
+    <svg viewBox="0 0 84 84"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf0d0"/><stop offset="1" stop-color="#b6ff5c"/></linearGradient></defs>
+    <g stroke="url(#bl)" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 28L56 56M56 28L28 56"/><circle cx="24" cy="24" r="10"/><circle cx="60" cy="24" r="10"/><circle cx="24" cy="60" r="10"/><circle cx="60" cy="60" r="10"/></g><rect x="35" y="35" width="14" height="14" rx="4" fill="url(#bl)"/></svg></div>
+  <div class="boottitle">ECODRONE</div>
+  <div class="bootlines" id="bootlines"></div>
+  <div class="bootbar"><i></i></div>
+</div></div>
+
+<div class="app">
+  <nav class="rail">
+    <div class="rlogo"><svg width="22" height="22" viewBox="0 0 84 84"><g stroke="#04201a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M28 28L56 56M56 28L28 56"/><circle cx="22" cy="22" r="11"/><circle cx="62" cy="22" r="11"/><circle cx="22" cy="62" r="11"/><circle cx="62" cy="62" r="11"/></g></svg></div>
+    <button class="rb on" data-v="command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span class="tip">Command center</span></button>
+    <button class="rb" data-v="ingest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span class="tip">Missions</span></button>
+    <button class="rb" data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span class="tip">Data hub</span></button>
+    <button class="rb" data-v="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="tip">Security &amp; access</span></button>
+    <button class="rb" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.9 6.3L22 9.2l-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.2l7.1-.9z"/></svg><span class="tip">Pilot &amp; plans</span></button>
+    <button class="rb" id="tours" style="opacity:.55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="tip">Virtual nature tours · coming soon</span></button>
+    <div class="rsp"></div>
+    <div class="av" title="Karen, WI DNR program admin">KA</div>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div><div class="crumb" id="crumb">EcoDrone OS / Wisconsin workspace</div><h1 id="title">Command center</h1></div>
+      <div class="sp"></div>
+      <button class="cmdk" id="cmdk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search or run a command<span class="kbd">Ctrl K</span></button>
+      <div class="status"><i class="live"></i><span id="clock">LIVE</span></div>
+      <select class="role" id="role"><option value="admin">Admin</option><option value="analyst">Field operator</option><option value="viewer">Partner viewer</option></select>
+      <button class="btn pri" id="pilotBtn">Get a free demo</button>
+    </header>
+
+    <!-- COMMAND -->
+    <section class="view on" id="v-command">
+      <div class="kpis">
+        <div class="panel kpi"><div class="l">Active sites <span class="demo">DEMO DATA</span></div><div class="v" data-count="8">0</div><div class="d">5 agencies · Wisconsin pilot</div></div>
+        <div class="panel kpi"><div class="l">Hard-to-reach acres</div><div class="v"><span data-count="2721">0</span><small>ac</small></div><div class="d">Crews kept off bluffs, marsh and ice</div></div>
+        <div class="panel kpi"><div class="l">Usable after auto-clean</div><div class="v"><span data-count="94">0</span><small>%</small></div><div class="d">23,090 images · 516 audio min · 54 samples</div></div>
+        <div class="panel kpi"><div class="l">Datasets delivered</div><div class="v" id="kReady" data-count="3">0</div><div class="d">Clean and ready to share</div></div>
+        <div class="panel kpi"><div class="l">Needs your review</div><div class="v" id="kRev" data-count="2">0</div><div class="d w">Flagged by quality checks</div></div>
+      </div>
+
+      <div class="g1">
+        <div class="panel flight">
+          <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+          <div class="ph"><h3 id="liveH" style="white-space:nowrap">Live mission</h3><span class="tag" id="fsite">Kickapoo Valley · ECO-07 · flight 2/4 · 104 ac</span><div class="sp"></div>
+            <button class="btn pri" style="padding:6px 12px" onclick="runAnalysis()">▶ Run AI analysis</button>
+            <div class="seg" id="layer"><button class="on" data-l="ndvi">Vegetation</button><button data-l="terrain">Terrain</button><button data-l="thermal">Moisture</button></div></div>
+          <div class="fcanvas"><canvas id="fc"></canvas>
+            <div class="hud tl"><span class="rec" id="recTag"><i></i>IN FLIGHT</span><br>ALT <span class="big" id="hAlt">120</span> FT · SPD <span id="hSpd">18</span> MPH</div>
+            <div class="hud tr">43.6872° N<br>90.6031° W<br><span id="hCov">0</span>% COVERED</div>
+            <div class="hud bl">GSD 1.2 CM/PX · OVERLAP 75%</div>
+            <div class="hud br" id="hDet">0 FINDINGS</div>
+          </div>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column">
+          <div class="ph"><h3>Mission telemetry</h3><span class="tag">real time</span></div>
+          <div class="tele">
+            <div class="tm"><span>Images in</span><b id="tImg">0</b><div class="bar"><i id="tImgB" style="width:0"></i></div></div>
+            <div class="tm"><span>Audio (min)</span><b id="tCln">0</b><div class="bar"><i id="tClnB" style="width:0;background:var(--lime);box-shadow:0 0 8px var(--lime)"></i></div></div>
+            <div class="tm"><span>Physical samples</span><b id="tLog">0</b><div class="bar"><i id="tLogB" style="width:0;background:var(--vio);box-shadow:0 0 8px var(--vio)"></i></div></div>
+            <div class="tm"><span>Battery</span><b id="tGps">78%</b><div class="bar"><i id="tBatB" style="width:78%;background:var(--sky);box-shadow:0 0 8px var(--sky)"></i></div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px">
+            <span class="pill p-ready">PART 107 ✓</span><span class="pill p-ready">CLASS G · NO LAANC NEEDED</span><span class="pill p-draft">WIND 9 MPH</span><span class="pill p-draft">28°F · VIS 10 MI</span><span class="pill p-ready">RTK FIX · 14 SAT</span><span class="pill p-live">VLOS · 2 CREW ON SITE</span></div>
+          <div class="stream" id="stream"></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><h3>Wisconsin habitat sites</h3><div class="sp"></div>
+            <span class="toggle on" id="maskT"><span class="sw"></span>Mask sensitive sites (WI NHI)</span></div>
+          <div class="chips" id="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="ready">Delivered</button><button class="chip" data-f="draft">Processing</button><button class="chip" data-f="rev">Review</button><button class="chip" data-f="live">In flight</button></div>
+          <div class="mapbox"><svg id="map" viewBox="0 0 520 430"></svg></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Sites</h3><span class="tag" id="pcount"></span><div class="sp"></div><button class="btn gh" style="padding:6px 11px" data-go="ingest">+ New</button></div>
+          <div class="plist" id="plist"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Processing status</h3><span class="tag">all sites</span></div>
+          <div class="rings" id="rings"></div>
+          <div class="ph" style="padding-top:0"><h3>Activity</h3></div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIONS -->
+    <section class="view" id="v-ingest">
+      <div class="lock">Partner viewer role: you can see data but cannot launch missions. Switch role to Admin or Field operator.</div>
+      <div class="srcs">
+        <div class="panel src sel" data-s="visual"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div><h4>Visual</h4><p>4K and multispectral imagery of forest, wetland and shoreline.</p><div class="ft">RGB · NDVI · THERMAL · VIDEO</div></div>
+        <div class="panel src sel" data-s="audio"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></svg></div><h4>Audio</h4><p>Drones place and retrieve acoustic recorders, so audio is free of rotor noise. Species tagged automatically.</p><div class="ft">ARU · WAV 48 KHZ · SPECIES ID</div></div>
+        <div class="panel src sel" data-s="physical"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 15h10"/></svg></div><h4>Physical samples</h4><p>Drone-mounted samplers collect water and canopy leaves, sealed and logged with chain of custody.</p><div class="ft">250 ML SAMPLER · LEAF CLIPPER · GPS</div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>Plan a mission</h3><span class="tag">collect safely where crews can't easily go</span></div>
+        <div class="form">
+          <div class="field"><label>Site</label><input id="fName" value="Kickapoo Ridge Forest"></div>
+          <div class="field"><label>Agency</label><input id="fClient" value="WI DNR Forestry"></div>
+          <div class="field"><label>County</label><select id="fCounty"><option>Vernon</option><option>Dane</option><option>Dodge</option><option>Brown</option><option>Sauk</option><option>Door</option><option>Milwaukee</option><option>Ashland</option></select></div>
+          <div class="field"><label>Land type (airspace check)</label><select id="fLand"><option>County or state land</option><option>Private, owner approved</option><option>National Park or Wilderness</option></select></div>
+        </div>
+        <div class="drop" id="drop">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#3cf0d0" stroke-width="1.4"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg>
+          <h3>Ready to fly</h3><p>EcoDrone checks airspace and land rules before any drone leaves the ground.</p>
+          <input type="file" id="file" multiple hidden>
+          <button class="btn pri" id="sample">Launch mission</button> <button class="btn gh" id="pick">Upload your own drone data</button>
+        </div>
+        <div class="pipe" id="pipe">
+          <div class="node"><div class="nd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><b>Airspace check</b><span id="n0">Part 107 · LAANC · land rules</span></div>
+          <div class="node"><div class="nd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8 8l4 4 4-4M12 12v8"/></svg></div><b>Fly and collect</b><span id="n1">Visual, audio, samples</span></div>
+          <div class="node"><div class="nd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><b>Auto-clean</b><span id="n2">Blur, noise, duplicates</span></div>
+          <div class="node"><div class="nd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><b>Protect</b><span id="n3">Mask sensitive species</span></div>
+          <div class="node"><div class="nd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l5 5L20 7"/></svg></div><b>Delivered</b><span id="n4">Clean, digestible data</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA HUB -->
+    <section class="view" id="v-reports">
+      <div class="rgrid">
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="panel"><div class="ph"><h3>Site</h3></div>
+            <div style="padding:0 14px 14px" class="field"><select id="rProj"></select></div></div>
+          <div class="panel"><div class="ph"><h3>Share with</h3></div>
+            <div class="fmts" id="fmts">
+              <button class="fmt on" data-f="WI DNR"><span class="fx" style="background:rgba(60,240,208,.12);color:var(--cy)">DNR</span><div><b>Wisconsin DNR</b><span>Habitat and forest health data</span></div></button>
+              <button class="fmt" data-f="USGS"><span class="fx" style="background:rgba(143,134,255,.14);color:var(--vio)">USGS</span><div><b>USGS</b><span>ScienceBase release, FGDC metadata</span></div></button>
+              <button class="fmt" data-f="BLM"><span class="fx" style="background:rgba(255,181,71,.12);color:var(--amber)">BLM</span><div><b>BLM</b><span>AIM protocol, federal land partners</span></div></button>
+            </div></div>
+          <div class="panel"><div class="ph"><h3>Quality and safety checks</h3><span class="tag" id="ckScore">0 / 12</span></div>
+            <div class="checks" id="checks"></div>
+            <div style="padding:0 14px 14px;display:flex;gap:8px"><button class="btn pri" id="gen" style="flex:1;justify-content:center">Package dataset</button></div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Habitat data brief</h3><span class="tag">clean, digestible, ready to share</span><div class="sp"></div>
+            <button class="btn gh" style="padding:6px 11px" id="copyRep">Copy summary</button><button class="btn gh" style="padding:6px 11px" id="expRep">Export data</button></div>
+          <div class="doc" id="doc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="view" id="v-security">
+      <div class="sgrid" id="rolecards">
+        <div class="panel role-c" data-r="admin"><span class="tag">Agency program admin</span><h3 style="margin-top:4px">Admin</h3><ul><li class="y">Request and approve missions</li><li class="y">Export and share datasets</li><li class="y">Invite staff and partners</li><li class="y">See exact sensitive locations</li></ul></div>
+        <div class="panel role-c" data-r="analyst"><span class="tag">Certified drone pilot</span><h3 style="margin-top:4px">Field operator</h3><ul><li class="y">Fly approved missions</li><li class="y">Upload and clean data</li><li class="n">Share outside the agency</li><li class="n">See exact sensitive locations</li></ul></div>
+        <div class="panel role-c" data-r="viewer"><span class="tag">Researcher or partner</span><h3 style="margin-top:4px">Partner viewer</h3><ul><li class="y">View shared dashboards</li><li class="y">Download approved data</li><li class="n">Change any data</li><li class="n">See raw files</li></ul></div>
+      </div>
+      <div class="g1" style="margin-top:12px">
+        <div class="panel"><div class="ph"><h3>Data rules</h3><span class="tag">set per project</span></div>
+          <table class="t"><thead><tr><th>Rule</th><th>Why</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>Mask rare-species locations</b></td><td style="color:var(--ink2)">Generalized per WI Natural Heritage Inventory rules</td><td><span class="pill p-ready">ON</span></td></tr>
+            <tr><td><b>No flights on NPS or Wilderness land</b></td><td style="color:var(--ink2)">Blocked unless an approved science permit is on file</td><td><span class="pill p-ready">ON</span></td></tr>
+            <tr><td><b>U.S.-only data hosting</b></td><td style="color:var(--ink2)">Encrypted at rest and in transit</td><td><span class="pill p-ready">ON</span></td></tr>
+            <tr><td><b>Airspace and permits logged</b></td><td style="color:var(--ink2)">Every flight keeps its FAA and landowner record</td><td><span class="pill p-ready">ON</span></td></tr><tr><td><b>Sample chain of custody</b></td><td style="color:var(--ink2)">Who handled each vial, and when</td><td><span class="pill p-ready">ON</span></td></tr>
+          </tbody></table></div>
+        <div class="panel"><div class="ph"><h3>Audit log</h3><span class="tag">every action, timestamped</span></div><div class="feed" id="audit"></div></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section class="view" id="v-plan">
+      <div class="plans">
+        <div class="panel plan hl"><span class="tag">Start here</span><h3 style="margin-top:6px">Free pilot</h3><div class="pr">$0<small> · 30 days</small></div><span style="color:var(--ink2)">One Wisconsin site, flown and delivered free.</span><ul><li>Visual, audio and sample collection</li><li>Full dashboard access for your team</li><li>Onboarding with our drone experts</li></ul><button class="btn pri" onclick="openPilot()" style="width:100%;justify-content:center">Sign up for a free demo today</button></div>
+        <div class="panel plan"><span class="tag">Ongoing</span><h3 style="margin-top:6px">Monitoring subscription</h3><div class="pr">Per site<small> · monthly</small></div><span style="color:var(--ink2)">Scheduled flights and a live dashboard.</span><ul><li>Seasonal or monthly missions</li><li>Change alerts between flights</li><li>DNR, USGS and BLM-ready exports</li></ul><button class="btn gh" style="width:100%;justify-content:center" onclick="toast('Subscription selected (demo)')">Talk to us</button></div>
+        <div class="panel plan"><span class="tag">On demand</span><h3 style="margin-top:6px">Rental and expert crew</h3><div class="pr">Per mission</div><span style="color:var(--ink2)">Drones, pilots and know-how when you need them.</span><ul><li>Certified pilots, permits handled</li><li>Storm or emergency surveys</li><li>Same secure platform</li></ul><button class="btn gh" style="width:100%;justify-content:center" onclick="toast('Rental request started (demo)')">Request a crew</button></div>
+      </div>
+      <div class="panel" style="margin-top:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px"><h3>Pilot progress</h3><p style="color:var(--ink2);margin-top:4px">Day 9 of 30 · 3 missions flown · 412 acres of hard-to-reach forest covered</p></div>
+        <div style="flex:1;min-width:240px;height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden"><i style="display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--cy),var(--lime));box-shadow:0 0 12px var(--cy)"></i></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="modal" id="modal"></div>
+<div class="modal pal" id="pal"><input id="palIn" placeholder="Type a command or project name..."><div id="palList" style="padding:6px 0 10px"></div></div>
+<div class="toast" id="toast"></div>
+
+<div id="an">
+  <canvas id="anc"></canvas>
+  <div class="an-top"><div><div class="tag">EcoDrone AI · analysis run #2041</div><h2 id="anTitle">Horicon Marsh Habitat</h2></div><div class="sp"></div>
+    <button class="btn gh" id="anReplay">↻ Replay</button><button class="btn gh" id="anSkip">Skip to result</button><button class="btn pri" id="anDone">Open in data hub</button><button class="btn gh" id="anClose">✕</button></div>
+  <div class="an-steps" id="anSteps"></div>
+  <div class="an-stats">
+    <div class="tm"><span>Records in</span><b id="aIn">0</b></div>
+    <div class="tm"><span>Removed</span><b id="aRm" style="color:var(--red)">0</b></div>
+    <div class="tm"><span>Points fused</span><b id="aPt">0</b></div>
+    <div class="tm"><span>Findings</span><b id="aFd" style="color:var(--amber)">0</b></div>
+    <div class="tm" style="grid-column:1/3"><span>Model confidence</span><b id="aCf" style="color:var(--lime)">--</b><div class="bar"><i id="aCfB" style="width:0;background:var(--lime);box-shadow:0 0 8px var(--lime)"></i></div></div>
+  </div>
+  <div class="an-cap"><div class="k" id="anK">STAGE 1 OF 6</div><p id="anP"></p><div class="an-bar"><i id="anBar"></i></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- boot ---------- */
+const bl=['Linking workspace <b>Wisconsin</b>','Loading forest and wetland layers <b>OK</b>','Connecting fleet <b>ECO-07 · ECO-12</b>','Encryption <b>AES-256 · ON</b>'];
+bl.forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.innerHTML='› '+t;$('#bootlines').appendChild(d)},i*380));
+setTimeout(()=>{$('#boot').classList.add('gone');countUp();},1850);
+$('#boot').onclick=()=>{$('#boot').classList.add('gone');countUp();};
+let counted=false;
+function countUp(){if(counted)return;counted=true;$$('[data-count]').forEach(el=>{const to=+el.dataset.count,dec=+(el.dataset.dec||0);let t0=null;
+  const step=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/1100),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});}
+
+/* ---------- data ---------- */
+const S={ready:['p-ready','DELIVERED','#b6ff5c'],draft:['p-draft','PROCESSING','#3cf0d0'],rev:['p-rev','REVIEW','#ffb547'],live:['p-live','IN FLIGHT','#8f86ff']};
+let projects=[
+ {id:1,name:'Horicon Marsh Habitat',client:'WI DNR Wildlife Mgmt',owner:'Karen · DNR program admin',county:'Dodge',lon:-88.62,lat:43.55,fmt:'WI DNR',st:'ready',pct:100,hab:'wet',date:'May 18, 2026',land:'State wildlife area',air:'Class G',imgs:6400,audio:186,samples:12,acres:640,sens:true,f:['Waterfowl nest count up 9% vs. the May 2025 survey.','Recorders logged 31 bird species, including 2 Wisconsin species of special concern.','Nitrate within normal range at 11 of 12 water sample points.']},
+ {id:2,name:'Chequamegon Canopy Survey',client:'USGS Upper Midwest WSC',owner:'Priya · USGS analyst',county:'Ashland',lon:-90.85,lat:46.40,fmt:'USGS',st:'rev',pct:91,hab:'forest',date:'Aug 6, 2026',land:'National forest, non-wilderness unit',air:'Class G',imgs:5200,audio:94,samples:8,acres:520,f:['About 6% of canopy shows stress (low NDVI), clustered on the north slope.','40 frames lost RTK fix and were re-aligned to ground control. Please confirm.','8 leaf samples sent to the lab to confirm the cause.']},
+ {id:3,name:'Fox River Wetlands',client:'Brown County Land & Water',owner:'Karen · DNR program admin',county:'Brown',lon:-88.02,lat:44.50,fmt:'WI DNR',st:'rev',pct:84,hab:'wet',date:'Sep 22, 2026',land:'County land',air:'Class D · LAANC approved',imgs:3100,audio:60,samples:6,acres:310,f:['Invasive reed canary grass expanded about 4 acres since the 2025 survey.','Recorders captured fall migration calls at 7 of 9 stations.','One water sample is missing its GPS tag. Hold before sharing.']},
+ {id:4,name:'Kickapoo Valley Forest',client:'WI DNR Forestry',owner:'Karen · DNR program admin',county:'Vernon',lon:-90.60,lat:43.69,fmt:'WI DNR',st:'live',pct:32,hab:'forest',date:'Today',land:'State reserve land',air:'Class G',imgs:0,audio:0,samples:0,acres:412,f:['Flight 2 of 4 in progress (block B, 104 acres). Findings appear as the drone flies.']},
+ {id:5,name:'Door Peninsula Shoreline',client:'WI DNR Parks',owner:'Karen · DNR program admin',county:'Door',lon:-87.25,lat:45.02,fmt:'WI DNR',st:'ready',pct:100,hab:'shore',date:'Jul 9, 2026',land:'State park, research permit on file',air:'Class G',imgs:1750,audio:48,samples:10,acres:175,sens:true,f:['Bluff erosion of about 1.2 ft at 3 monitored points since 2025.','A protected bird nesting area is masked in every shared copy.','Lake water samples show no algal toxin at any of 10 points.']},
+ {id:6,name:'Yahara Watershed',client:'Dane County Land & Water',owner:'Daniel · county analyst',county:'Dane',lon:-89.38,lat:43.07,fmt:'USGS',st:'draft',pct:61,hab:'wet',date:'Oct 14, 2026',land:'County land',air:'Class C · LAANC approved',imgs:2200,audio:36,samples:9,acres:220,f:['Sediment plume visible below two stormwater outfalls.','Water samples at the lab, results expected in 2 days.']},
+ {id:7,name:'Baraboo Hills Bluffs',client:'WI DNR Natural Areas',owner:'Karen · DNR program admin',county:'Sauk',lon:-89.75,lat:43.43,fmt:'WI DNR',st:'ready',pct:100,hab:'forest',date:'Jun 25, 2026',land:'State natural area',air:'Class G',imgs:3800,audio:72,samples:5,acres:380,f:['Oak canopy healthy across 96% of the survey area.','Bat calls recorded at 4 cliff sites that crews would have had to rope into.','Garlic mustard found in 3 new patches, mapped for removal crews.']},
+ {id:8,name:'Menomonee River Corridor',client:'City of Milwaukee',owner:'Daniel · county analyst',county:'Milwaukee',lon:-87.96,lat:43.03,fmt:'USGS',st:'draft',pct:45,hab:'shore',date:'Nov 4, 2026',land:'City land',air:'Class C · LAANC approved',imgs:640,audio:20,samples:4,acres:64,f:['Bank vegetation recovering at all 5 restored points.','Audio files still processing.']}
+];
+const SPECIES={wet:[['Sandhill crane',212,96],['Red-winged blackbird',540,98],['Sora',61,88]],forest:[['Barred owl',47,93],['Pileated woodpecker',88,91],['Wood thrush',142,94]],shore:[['Herring gull',305,97],['Bank swallow',96,90],['Belted kingfisher',23,87]]};
+let filter='all',role='admin',mask=true,nextId=9,curFmt='WI DNR';
+const feed=[['✈','Kickapoo flight 1 of 4 landed · block A complete','2h ago','var(--cy)'],['!','Fox River water sample missing GPS tag','5h ago','var(--amber)'],['✓','Baraboo Hills dataset delivered to WI DNR','Yesterday','var(--lime)'],['⇪','Horicon Marsh data shared with UW-Madison lab','Nov 27','var(--vio)']];
+const audit=[['✈','Kickapoo mission cleared: Part 107, Class G, landowner OK','Today 7:58'],['🔐','Karen exported Baraboo Hills dataset (WI DNR)','Yesterday'],['🛡','Nest location masked at Door Peninsula per WI NHI rules','Nov 28'],['👤','Partner viewer added: UW-Madison research lab','Nov 27']];
+
+/* ---------- clock ---------- */
+setInterval(()=>{const d=new Date();$('#clock').textContent='LIVE · '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+const DAY=(h=>h>=7&&h<17)(new Date().getHours());
+if(!DAY){setTimeout(()=>{$('#liveH').textContent='Flight replay';$('#recTag').innerHTML='<i style="background:var(--sky)"></i>REPLAY · TODAY 10:42 AM';$('#recTag').style.color='var(--sky)';},0);}
+
+/* ---------- map ---------- */
+const WI=[[-92.89,45.57],[-92.29,46.08],[-92.29,46.66],[-91.8,46.69],[-91.0,46.75],[-90.42,46.57],[-90.12,46.34],[-89.09,46.14],[-88.65,46.02],[-88.13,45.92],[-87.83,45.72],[-87.79,45.35],[-87.65,45.11],[-87.75,44.96],[-87.6,45.08],[-87.33,45.28],[-87.05,45.29],[-87.4,44.9],[-87.75,44.6],[-87.53,44.36],[-87.7,44.0],[-87.83,43.55],[-87.88,43.05],[-87.81,42.49],[-88.7,42.49],[-90.64,42.51],[-91.06,42.75],[-91.16,43.15],[-91.23,43.5],[-91.25,43.79],[-91.44,44.0],[-91.86,44.19],[-92.31,44.45],[-92.76,44.78],[-92.81,45.06],[-92.76,45.3],[-92.89,45.57]];
+const P=([lo,la])=>[(lo+93.1)*76+20,(46.9-la)*90+14];
+const vis=()=>projects.filter(p=>filter==='all'||p.st===filter);
+function drawMap(){
+  const pts=WI.map(P).map(p=>p.join(',')).join(' ');
+  let h=`<defs><linearGradient id="mf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a2a"/><stop offset="1" stop-color="#0a1a1d"/></linearGradient>
+  <pattern id="hex" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".9" fill="rgba(60,240,208,.28)"/></pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ffb547" stroke-width="2" opacity=".5"/></pattern>
+  <filter id="gl"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="wc"><polygon points="${pts}"/></clipPath></defs>
+  <polygon points="${pts}" fill="none" stroke="#3cf0d0" stroke-width="6" opacity=".25" filter="url(#gl)"/>
+  <polygon points="${pts}" fill="url(#mf)"/><polygon points="${pts}" fill="url(#hex)"/>
+  <g clip-path="url(#wc)"><rect x="0" y="0" width="520" height="60" fill="rgba(60,240,208,.10)"><animate attributeName="y" values="-60;430" dur="5s" repeatCount="indefinite"/></rect></g>
+  <polygon points="${pts}" fill="none" stroke="#3cf0d0" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/>
+  <text x="300" y="26" font-size="9.5" fill="#4cb2ff" opacity=".7" font-family="JetBrains Mono" letter-spacing="3">LAKE SUPERIOR</text>
+  <text x="498" y="240" font-size="9.5" fill="#4cb2ff" opacity=".7" font-family="JetBrains Mono" letter-spacing="3" transform="rotate(90 498 240)">LAKE MICHIGAN</text>`;
+  const nf=(pts,lab,lx,ly)=>{const q=pts.map(P).map(p=>p.join(',')).join(' ');return `<polyline points="${q}" fill="none" stroke="#ff5d6c" stroke-width="7" stroke-linecap="round" opacity=".25"/><polyline points="${q}" fill="none" stroke="#ff5d6c" stroke-width="1.4" stroke-dasharray="3 3"/><text x="${lx}" y="${ly}" font-size="8.5" fill="#ff8a95" font-family="JetBrains Mono" letter-spacing="1">${lab}</text>`;};
+  h+=nf([[-92.73,45.33],[-92.66,45.6],[-92.77,45.85],[-92.4,46.05],[-92.3,46.3],[-91.95,46.45]],'NO-FLY · ST. CROIX NSR (NPS)',58,128);
+  h+=`<g>${[[-90.75,46.95],[-90.62,46.93],[-90.53,46.98],[-90.66,47.0],[-90.82,46.9]].map(c=>{const [x,y]=P(c);return `<circle cx="${x}" cy="${y}" r="4" fill="rgba(255,93,108,.3)" stroke="#ff5d6c" stroke-dasharray="2 2"/>`}).join('')}<text x="${P([-90.4,47])[0]}" y="${P([-90.4,47])[1]+3}" font-size="8.5" fill="#ff8a95" font-family="JetBrains Mono" letter-spacing="1">NO-FLY · APOSTLE ISLANDS (NPS)</text></g>`;
+  vis().forEach(p=>{const [x,y]=P([p.lon,p.lat]),c=S[p.st][2];
+    if(p.sens&&mask){h+=`<circle cx="${x+6}" cy="${y-4}" r="22" fill="url(#hatch)" stroke="#ffb547" stroke-dasharray="3 3" opacity=".8"/>`;}
+    h+=`<g class="pin" data-id="${p.id}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-16}" stroke="${c}" stroke-width="1.2" opacity=".7"/>
+      <circle class="halo" cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".15"/>
+      ${p.st==='live'?`<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${c}"><animate attributeName="r" values="6;22" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle>`:''}
+      <circle cx="${x}" cy="${y}" r="5" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>
+      <circle cx="${x}" cy="${y-16}" r="2.2" fill="${c}"/>
+      <text x="${x+8}" y="${y-18}" font-size="10.5" fill="#cfe7e0" font-family="Inter" font-weight="600">${p.county}</text></g>`;});
+  $('#map').innerHTML=h;
+  $$('#map .pin').forEach(g=>g.onclick=()=>openProj(+g.dataset.id));
+}
+function drawList(){
+  const v=vis();$('#pcount').textContent=`${v.length} OF ${projects.length}`;
+  $('#plist').innerHTML=v.map(p=>`<div class="prow" data-id="${p.id}"><div><div class="t">${p.name}</div><div class="m">${p.client} · ${p.acres} ac</div></div><span class="pill ${S[p.st][0]}">${S[p.st][1]}</span>
+   <div class="pb"><i style="width:${p.pct}%;background:${S[p.st][2]};box-shadow:0 0 8px ${S[p.st][2]}"></i></div></div>`).join('');
+  $$('#plist .prow').forEach(r=>r.onclick=()=>openProj(+r.dataset.id));
+  if(counted){$('#kReady').textContent=projects.filter(p=>p.st==='ready').length;$('#kRev').textContent=projects.filter(p=>p.st==='rev').length;}
+  $('#rProj').innerHTML=projects.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+function ring(pct,c,label,sub){const r=36,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+  <circle cx="46" cy="46" r="${r}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 46 46)" style="filter:drop-shadow(0 0 5px ${c});transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)" data-off="${C*(1-pct/100)}"/>
+  <text x="46" y="51" text-anchor="middle" fill="#e8f5f1" font-family="Space Grotesk" font-size="17" font-weight="700">${pct}%</text></svg><b>${label}</b><span>${sub}</span></div>`;}
+function drawRings(){$('#rings').innerHTML=ring(91,'#3cf0d0','Visual','23,090 images')+ring(83,'#8f86ff','Audio','516 minutes')+ring(70,'#ffb547','Samples','54 samples');
+  setTimeout(()=>$$('#rings circle[data-off]').forEach(c=>c.style.strokeDashoffset=c.dataset.off),300);}
+function drawFeed(){$('#feed').innerHTML=feed.slice(0,4).map(f=>`<div class="fi"><span class="ic" style="background:rgba(255,255,255,.05);color:${f[3]}">${f[0]}</span><span>${f[1]}</span><time>${f[2]}</time></div>`).join('');
+  $('#audit').innerHTML=audit.slice(0,7).map(f=>`<div class="fi"><span class="ic" style="background:rgba(255,255,255,.05)">${f[0]}</span><span>${f[1]}</span><time>${f[2]}</time></div>`).join('');}
+function drawAll(){drawMap();drawList();drawFeed();}
+
+/* ---------- drawer ---------- */
+function openProj(id){const p=projects.find(x=>x.id===id);
+  $('#drawer').innerHTML=`<div class="dhd"><button class="x" onclick="closeAll()">×</button><span class="tag">${p.county} County · ${p.acres} acres · surveyed ${p.date}</span><h2>${p.name}</h2>
+   <span class="pill ${S[p.st][0]}">${S[p.st][1]}</span> <span style="color:var(--ink2);font-size:12px;margin-left:6px">${p.client}</span></div>
+   <div class="dbd"><div class="stats"><div class="st"><b>${p.imgs||'...'}</b><span>Images</span></div><div class="st"><b>${p.audio||'...'}</b><span>Audio minutes</span></div><div class="st"><b>${p.samples||'...'}</b><span>Samples</span></div></div><div style="padding:10px 12px;border-radius:12px;border:1px solid rgba(182,255,92,.25);background:rgba(182,255,92,.06);color:var(--lime);font-size:12.5px;font-weight:600;margin-bottom:12px">✈ Part 107 · ${p.air} · ${p.land}</div>
+   ${p.sens?`<div style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,181,71,.3);background:rgba(255,181,71,.07);color:var(--amber);font-size:12.5px;font-weight:600;margin-bottom:14px">🛡 Sensitive location in this project. ${role==='admin'?'You can see the exact point.':'Shown as a 1 mile zone for your role.'}</div>`:''}
+   <span class="tag">What we found, in plain language</span>
+   ${p.f.map(t=>`<div class="find"><i>▸</i><span>${t}</span></div>`).join('')}
+   <div style="margin-top:14px" class="tag">Delivery progress</div>
+   <div style="height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${p.pct}%;background:${S[p.st][2]};box-shadow:0 0 10px ${S[p.st][2]}"></i></div>
+   <div style="margin-top:6px;font-size:12px;color:var(--ink2)">Owner: ${p.owner}</div></div>
+   <div class="dft">${p.st==='rev'?`<button class="btn pri" onclick="approve(${p.id})" ${role!=='admin'?'disabled':''}>Approve and deliver</button>`:''}
+   <button class="btn ${p.st==='rev'?'gh':'pri'}" onclick="toReport(${p.id})" ${p.st==='live'?'disabled':''}>Open in data hub</button><button class="btn gh" onclick="closeAll()">Close</button></div>`;
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');}
+function approve(id){const p=projects.find(x=>x.id===id);p.st='ready';p.pct=100;feed.unshift(['✓',`${p.name} approved and delivered`,'now','var(--lime)']);audit.unshift(['✓',`${roleName()} approved ${p.name}`,'now']);drawAll();openProj(id);toast('Approved. Dataset delivered to the agency.');}
+function toReport(id){closeAll();go('reports');$('#rProj').value=id;const p=projects.find(x=>x.id===id);setFmt(p.fmt||'WI DNR');renderDoc(false);}
+function closeAll(){['#drawer','#modal','#pal','#scrim'].forEach(s=>$(s).classList.remove('on'));}
+$('#scrim').onclick=closeAll;
+let tt;function toast(m){const t=$('#toast');t.innerHTML='<i>◆</i>'+m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
+
+/* ---------- live flight canvas ---------- */
+const cv=$('#fc'),cx=cv.getContext('2d');let W=0,H=0,terr={},layer='ndvi',dpr=Math.min(2,devicePixelRatio||1);
+function noise(x,y){return Math.sin(x*.011+1.3)*Math.cos(y*.013)+.6*Math.sin((x+y)*.021+2)+.35*Math.cos(x*.043-y*.031)+.18*Math.sin(x*.09+y*.07);}
+function buildTerrain(){
+  const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(!W||!H)return;
+  cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  ['ndvi','terrain','thermal'].forEach(L=>{const oc=document.createElement('canvas');oc.width=W;oc.height=H;const o=oc.getContext('2d'),img=o.createImageData(W,H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=noise(x,y),k=(y*W+x)*4,band=Math.abs(((n*7)%1+1)%1-.5)<.035;let r,g,b;
+      if(L==='ndvi'){const v=(n+2)/4;r=8+v*30;g=40+v*120;b=34+v*40;if(n>1.1){r=70;g=160;b=60}if(n<-1.2){r=10;g=40;b=70}}
+      else if(L==='terrain'){const v=(n+2)/4;r=g=b=20+v*70;g+=10;b+=14}
+      else{const v=(n+2)/4;r=20+ (1-v)*20;g=30+v*40;b=60+v*130;}
+      if(band){r+=40;g+=70;b+=60}
+      img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255;}
+    o.putImageData(img,0,0);
+    // river
+    o.strokeStyle=L==='thermal'?'rgba(140,220,255,.9)':'rgba(60,150,220,.75)';o.lineWidth=7;o.beginPath();for(let x=0;x<=W;x+=8){const y=H*.62+Math.sin(x*.012)*H*.12+Math.sin(x*.035)*8;x?o.lineTo(x,y):o.moveTo(x,y)}o.stroke();
+    terr[L]=oc;});
+  buildPath();}
+let path=[],seg=0,tPos=0,covered=[],dets=[],found=0,imgs=0,cln=0,logs=0;
+function buildPath(){path=[];const m=W<500?20:34,top=W<500?52:70,rows=W<500?5:6,gap=(H-top-m)/(rows-1);for(let i=0;i<rows;i++){const y=top+i*gap;if(i%2==0){path.push([m,y],[W-m,y])}else{path.push([W-m,y],[m,y])}}
+  dets=[{x:W*.28,y:H*.6,w:66,h:40,t:'♪ BARRED OWL · ARU-2',c:'#3cf0d0'},{x:W*.66,y:H*.34,w:58,h:44,t:'BLOWDOWN 0.4 AC',c:'#ffb547'},{x:W*.5,y:H*.84,w:70,h:36,t:'WATER SAMPLE S-03',c:'#b6ff5c'},{x:W*.82,y:H*.72,w:54,h:40,t:'BUCKTHORN · LATE-SEASON GREEN',c:'#ff5d6c'}].map(d=>({...d,on:0}));
+  seg=0;tPos=0;covered=[];found=0;}
+function dronePos(){const a=path[seg],b=path[seg+1]||path[seg];return [a[0]+(b[0]-a[0])*tPos,a[1]+(b[1]-a[1])*tPos,Math.atan2(b[1]-a[1],b[0]-a[0])];}
+let rot=0,last=0;
+function frame(ts){requestAnimationFrame(frame);if(!W)return;const dt=Math.min(50,ts-last||16);last=ts;
+  // advance
+  const a=path[seg],b=path[seg+1];if(b){const len=Math.hypot(b[0]-a[0],b[1]-a[1]);tPos+=dt*.075/len;if(tPos>=1){tPos=0;seg++;}}else{seg=0;tPos=0;covered=[];dets.forEach(d=>d.on=0);found=0;}
+  const [x,y,ang]=dronePos();rot+=dt*.05;
+  covered.push([x,y]);if(covered.length>2000)covered.shift();
+  cx.drawImage(terr[layer],0,0,W,H);
+  // unscanned darkening
+  cx.fillStyle='rgba(2,8,10,.55)';cx.fillRect(0,0,W,H);
+  // reveal scanned swath
+  cx.save();cx.globalCompositeOperation='destination-out';cx.restore();
+  cx.save();cx.beginPath();covered.forEach((p,i)=>{i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.lineWidth=58;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#000';
+  cx.globalCompositeOperation='source-over';cx.restore();
+  cx.save();cx.beginPath();covered.forEach((p,i)=>{i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.lineWidth=58;cx.lineCap='round';cx.lineJoin='round';
+  cx.strokeStyle=cx.createPattern(terr[layer],'no-repeat');cx.stroke();
+  cx.strokeStyle='rgba(60,240,208,.06)';cx.stroke();cx.restore();
+  // grid overlay
+  cx.strokeStyle='rgba(60,240,208,.07)';cx.lineWidth=1;for(let gx=0;gx<W;gx+=40){cx.beginPath();cx.moveTo(gx,0);cx.lineTo(gx,H);cx.stroke()}for(let gy=0;gy<H;gy+=40){cx.beginPath();cx.moveTo(0,gy);cx.lineTo(W,gy);cx.stroke()}
+  // planned path
+  cx.setLineDash([4,6]);cx.strokeStyle='rgba(60,240,208,.35)';cx.lineWidth=1.2;cx.beginPath();path.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.setLineDash([]);
+  // flown track
+  cx.strokeStyle='rgba(182,255,92,.85)';cx.lineWidth=1.6;cx.beginPath();covered.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+  // detections
+  dets.forEach(d=>{if(!d.on&&Math.hypot(d.x-x,d.y-y)<44){d.on=ts;found++;pushStream(`<span class="wa">DETECT</span> ${d.t.toLowerCase()} at grid ${Math.round(d.x)}:${Math.round(d.y)}`);}
+    if(d.on){const k=Math.min(1,(ts-d.on)/400);cx.strokeStyle=d.c;cx.lineWidth=1.5;cx.globalAlpha=k;const s=1+(1-k)*.6,w=d.w*s,h=d.h*s,l=10;
+      const X=d.x-w/2,Y=d.y-h/2;cx.beginPath();[[X,Y+l,X,Y,X+l,Y],[X+w-l,Y,X+w,Y,X+w,Y+l],[X+w,Y+h-l,X+w,Y+h,X+w-l,Y+h],[X+l,Y+h,X,Y+h,X,Y+h-l]].forEach(q=>{cx.moveTo(q[0],q[1]);cx.lineTo(q[2],q[3]);cx.lineTo(q[4],q[5])});cx.stroke();
+      cx.fillStyle=d.c;cx.font='600 '+(W<500?8.5:9.5)+'px JetBrains Mono';const tw=cx.measureText(d.t).width,LX=Math.max(4,Math.min(X,W-tw-14));cx.fillRect(LX,Y-15,tw+10,13);cx.fillStyle='#03110d';cx.fillText(d.t,LX+5,Y-5);cx.globalAlpha=1;}});
+  // scan cone
+  cx.save();cx.translate(x,y);cx.rotate(ang);const g=cx.createLinearGradient(0,0,70,0);g.addColorStop(0,'rgba(60,240,208,.35)');g.addColorStop(1,'rgba(60,240,208,0)');
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(0,0);cx.lineTo(70,-30);cx.lineTo(70,30);cx.closePath();cx.fill();
+  const sl=(ts/6)%60-30;cx.strokeStyle='rgba(182,255,92,.8)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(60,sl);cx.lineTo(0,0);cx.stroke();cx.restore();
+  // shadow
+  cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x+10,y+14,18,10,0,0,Math.PI*2);cx.fill();
+  drawDrone(x,y,ang);
+  // telemetry
+  const cov=Math.min(100,Math.round((seg+tPos)/(path.length-1)*100));
+  imgs=Math.round(cov*18.6);cln=Math.round(cov*.42);logs=Math.floor(cov/16);const bat=Math.round(78-cov*.5);$('#tGps').textContent=bat+'%';$('#tBatB').style.width=bat+'%';
+  $('#hCov').textContent=cov;$('#hDet').textContent=found+(found===1?' FINDING':' FINDINGS');$('#hAlt').textContent=118+Math.round(Math.sin(ts/900)*3);$('#hSpd').textContent=17+Math.round(Math.sin(ts/1300)*2);
+  $('#tImg').textContent=imgs;$('#tImgB').style.width=cov+'%';$('#tCln').textContent=cln;$('#tClnB').style.width=cov+'%';$('#tLog').textContent=logs+' / 6';$('#tLogB').style.width=Math.min(100,logs/6*100)+'%';
+  const lp=projects.find(p=>p.id===4);if(lp&&lp.st==='live'){lp.pct=Math.max(8,cov);lp.imgs=imgs;lp.audio=cln;lp.samples=logs;}
+}
+function drawDrone(x,y,ang){cx.save();cx.translate(x,y);cx.rotate(ang+Math.PI/4);
+  cx.shadowColor='#3cf0d0';cx.shadowBlur=14;
+  cx.strokeStyle='#d8fff6';cx.lineWidth=3.2;cx.lineCap='round';cx.beginPath();cx.moveTo(-15,-15);cx.lineTo(15,15);cx.moveTo(15,-15);cx.lineTo(-15,15);cx.stroke();
+  [[-15,-15],[15,-15],[15,15],[-15,15]].forEach(([px,py],i)=>{cx.save();cx.translate(px,py);
+    cx.fillStyle='rgba(180,255,240,.18)';cx.beginPath();cx.arc(0,0,10,0,Math.PI*2);cx.fill();
+    cx.rotate(rot*(i%2?1:-1));cx.strokeStyle='rgba(230,255,250,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(-9,0);cx.lineTo(9,0);cx.stroke();cx.restore();
+    cx.fillStyle='#3cf0d0';cx.beginPath();cx.arc(px,py,2.2,0,Math.PI*2);cx.fill();});
+  cx.fillStyle='#0b1a1c';cx.strokeStyle='#3cf0d0';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(-7,-7,14,14,4);cx.fill();cx.stroke();
+  cx.shadowBlur=0;cx.fillStyle=(Date.now()/400|0)%2?'#ff5d6c':'#b6ff5c';cx.beginPath();cx.arc(0,0,2,0,Math.PI*2);cx.fill();cx.restore();}
+const streamMsgs=[()=>`<span class="cy">IMG</span> DJI_${String(Math.random()*9999|0).padStart(4,'0')}.JPG · RTK geotag · GSD 1.2 cm`,()=>`<span class="ok">AUDIO</span> ARU-${(Math.random()*4|0)+1} · ${['barred owl','black-capped chickadee','pileated woodpecker','great horned owl','white-breasted nuthatch'][Math.random()*5|0]} · conf 0.${(Math.random()*12|0)+86}`,()=>`<span class="ok">CLEAN</span> motion-blur frame dropped · score 0.${(Math.random()*20|0)+10}`,()=>`<span class="cy">SAMPLE</span> water sampler S-0${(Math.random()*6|0)+1} · 250 mL sealed · custody logged`,()=>`<span class="cy">TELEM</span> RTK fix · hdop 0.${(Math.random()*5|0)+6} · wind 9 mph`,()=>`<span class="cy">GEOFENCE</span> inside block B · 120 ft AGL · VLOS ok`];
+function pushStream(h){const s=$('#stream'),d=document.createElement('div');d.innerHTML=`<span style="color:var(--mute)">${new Date().toLocaleTimeString([], {hour12:false})}</span> ${h}`;s.appendChild(d);while(s.children.length>9)s.firstChild.remove();}
+setInterval(()=>{if($('#v-command').classList.contains('on'))pushStream(streamMsgs[Math.random()*streamMsgs.length|0]())},650);
+$$('#layer button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;$$('#layer button').forEach(x=>x.classList.toggle('on',x===b));pushStream(`<span class="cy">LAYER</span> switched to ${b.textContent.toLowerCase()}`)});
+new ResizeObserver(()=>buildTerrain()).observe($('.fcanvas'));
+requestAnimationFrame(frame);
+
+/* ---------- nav ---------- */
+const T={command:['Command center','Wisconsin habitat monitoring'],ingest:['Missions','Plan a flight, collect visual, audio and samples'],reports:['Data hub','Clean, digestible data ready to share'],security:['Security and access','Safe to collect, safe to share'],plan:['Pilot and plans','Free pilot, then subscription or rental']};
+function go(v){$$('.rb[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  $('#title').textContent=T[v][0];$('#crumb').textContent='EcoDrone OS / '+T[v][1];if(v==='command'){drawRings();}if(v==='reports')renderDoc(false);window.scrollTo(0,0);}
+$$('.rb[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('#chips .chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;$$('#chips .chip').forEach(x=>x.classList.toggle('on',x===c));drawMap();drawList();});
+$('#maskT').onclick=()=>{if(role!=='admin'){toast('Only admins can unmask sensitive sites');return;}mask=!mask;$('#maskT').classList.toggle('on',mask);drawMap();toast(mask?'Sensitive sites masked':'Exact sensitive locations shown (admin only)');audit.unshift(['🛡',`${roleName()} ${mask?'masked':'unmasked'} sensitive sites`,'now']);drawFeed();};
+
+/* ---------- roles ---------- */
+const roleName=()=>({admin:'Karen',analyst:'Field operator',viewer:'Partner viewer'})[role];
+$('#role').onchange=e=>{role=e.target.value;document.body.classList.toggle('viewer',role==='viewer');$('#pick').disabled=$('#sample').disabled=role==='viewer';
+  if(role!=='admin'&&!mask){mask=true;$('#maskT').classList.add('on');drawMap();}
+  $$('.role-c').forEach(c=>c.classList.toggle('cur',c.dataset.r===role));toast('Previewing as '+$('#role').selectedOptions[0].text);};
+$$('.role-c').forEach(c=>c.classList.toggle('cur',c.dataset.r==='admin'));
+
+/* ---------- ingest ---------- */
+$$('.src').forEach(s=>s.onclick=()=>s.classList.toggle('sel'));
+const drop=$('#drop');$('#pick').onclick=()=>$('#file').click();$('#file').onchange=e=>e.target.files.length&&run(e.target.files.length);$('#sample').onclick=()=>run(1860);
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();role!=='viewer'&&drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(role==='viewer')return toast('Partner viewers cannot launch missions');run(e.dataTransfer.files.length||412)});
+function placeLinks(){$$('#pipe .link').forEach(l=>l.remove());const n=$$('#pipe .nd'),pr=$('#pipe').getBoundingClientRect();
+  for(let i=0;i<n.length-1;i++){const a=n[i].getBoundingClientRect(),b=n[i+1].getBoundingClientRect(),l=document.createElement('div');l.className='link';l.innerHTML='<i></i>';
+    l.style.left=(a.right-pr.left+6)+'px';l.style.width=(b.left-a.right-12)+'px';l.style.top=(a.top-pr.top+a.height/2)+'px';$('#pipe').appendChild(l);}}
+let busy=false;
+function run(n){if(busy)return;if(role==='viewer')return toast('Partner viewers cannot launch missions');
+  if($('#fLand').value.startsWith('National')){toast('Blocked: drones are banned on NPS and Wilderness land without an approved science permit');const nd=$$('#pipe .node')[0];nd.classList.remove('done','act');nd.classList.add('blk');$('#n0').textContent='Blocked: NPS or Wilderness';setTimeout(()=>{nd.classList.remove('blk');$('#n0').textContent='Part 107 · LAANC · land rules'},2600);return;}
+  busy=true;n=Math.max(n,24);placeLinks();
+  const sel=$$('.src.sel').map(s=>s.dataset.s);const kept=Math.round(n*.94),aud=sel.includes('audio')?42:0,smp=sel.includes('physical')?6:0;
+  const msg=['Cleared · Part 107 · '+$('#fLand').value.toLowerCase(),[sel.includes('visual')?n+' images':'',aud?aud+' min audio':'',smp?smp+' samples':''].filter(Boolean).join(' · ')||'collected',(n-kept)+' bad frames dropped · wind noise filtered','2 sensitive locations masked','Delivered to dashboard'];
+  const nodes=$$('#pipe .node'),links=$$('#pipe .link');nodes.forEach(x=>x.classList.remove('act','done'));links.forEach(l=>l.classList.remove('on','done'));
+  let i=0;const tick=()=>{if(i>0){nodes[i-1].classList.replace('act','done');$('#n'+(i-1)).textContent=msg[i-1];links[i-1]&&links[i-1].classList.add('on');}
+    if(i>1&&links[i-2]){links[i-2].classList.remove('on');links[i-2].classList.add('done');}
+    if(i<5){nodes[i].classList.add('act');$('#n'+i).textContent=i===1?'Drone in flight...':'Working...';i++;setTimeout(tick,i===2?1400:900);}
+    else{links.forEach(l=>{l.classList.remove('on');l.classList.add('done')});busy=false;
+      const c=$('#fCounty').value,ref=projects.find(p=>p.county===c)||projects[0];
+      const p={id:nextId++,name:$('#fName').value||'New site',client:$('#fClient').value||'Agency',owner:roleName(),county:c,lon:ref.lon+.15,lat:ref.lat-.1,fmt:'WI DNR',st:'draft',pct:88,imgs:kept,audio:aud,samples:smp,acres:Math.round(kept/2),sens:true,
+        f:[kept+' clean, geo-tagged images of terrain crews could not safely reach.',aud?aud+' minutes of audio, 18 species tagged automatically.':'Imagery stitched into one site map.',smp?smp+' physical samples sealed with chain of custody.':'Ready for your team to review.']};
+      projects.unshift(p);feed.unshift(['✈',p.name+' mission complete','now','var(--cy)']);audit.unshift(['✈',roleName()+' launched a mission at '+p.name,'now']);
+      drawAll();toast('Mission complete. Running AI analysis.');setTimeout(()=>runAnalysis(p.id),800);}};tick();}
+
+/* ---------- data hub ---------- */
+const CK={'WI DNR':['Site boundary and acreage','Imagery georeferenced','Vegetation (NDVI) layer','Audio tagged by species','Physical samples logged','Chain of custody complete','Invasive species mapped','Sensitive species masked','Airspace and permit logged','Units standardized','Duplicates removed','Admin approval'],
+ 'USGS':['Metadata complete (FGDC)','Imagery georeferenced','Coordinate system declared','Audio tagged by species','Sample lab IDs attached','Chain of custody complete','Data dictionary included','Sensitive species masked','Airspace and permit logged','Units standardized','Duplicates removed','Release approval'],
+ 'BLM':['AIM core indicators','Vegetation cover by plot','Soil stability points','Wildlife audio summary','Water samples logged','Chain of custody complete','Invasive species mapped','Sensitive species masked','Airspace and permit logged','Units standardized','Duplicates removed','Admin approval']};
+function setFmt(f){if(!CK[f])f='WI DNR';curFmt=f;$$('.fmt').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderChecks(0);}
+$$('.fmt').forEach(b=>b.onclick=()=>{setFmt(b.dataset.f);renderDoc(false)});
+$('#rProj').onchange=()=>renderDoc(false);
+function renderChecks(n){const list=CK[curFmt];$('#checks').innerHTML=list.map((c,i)=>`<div class="ck"><span>${c}</span><b>${i<n?'✓ PASS':'·'}</b></div>`).join('');$('#ckScore').textContent=n+' / '+list.length;}
+function wave(){let d='';for(let i=0;i<120;i++){const hot=i%23<6,a=4+Math.abs(Math.sin(i*.37)*Math.cos(i*.11))*22*(hot?1.25:.6);d+=`<rect x="${i*5}" y="${30-a}" width="3" height="${a*2}" rx="1.5" fill="${hot?'#0f8a6f':'#a9bdb5'}"/>`;}
+  return `<svg viewBox="0 0 600 60" width="100%" height="54" preserveAspectRatio="none">${d}</svg>`;}
+function renderDoc(animate){const p=projects.find(x=>x.id==$('#rProj').value)||projects[0];
+  $('#doc').innerHTML=`<div class="dh"><div><div style="font-family:JetBrains Mono;font-size:10px;letter-spacing:1.4px;color:#0f8a6f">${curFmt} · ECODRONE HABITAT DATA</div><h2>${p.name}</h2><div style="color:#4b5c55;margin-top:3px">${p.county} County, Wisconsin · ${p.acres} acres · for ${p.client}</div></div>
+   <div style="text-align:right"><div style="font-family:Space Grotesk;font-size:26px;font-weight:700;color:#0f8a6f">${p.st==='rev'?'91':'97'}%</div><div style="font-size:10px;font-family:JetBrains Mono;color:#6b7a73">DATA QUALITY</div></div></div>
+   <div class="sec"><h5>1 · At a glance</h5><p>Surveyed <b>${p.date}</b>. EcoDrone collected <b>${(p.imgs||0).toLocaleString()} images</b>, <b>${p.audio||0} minutes of audio</b> and <b>${p.samples||0} physical samples</b> across ${p.acres} acres, keeping crews off unsafe terrain. About 6% of frames (blur, duplicates) were removed automatically.</p></div>
+   <div class="sec"><h5>2 · What we found</h5><ul>${p.f.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+   <div class="sec"><h5>3 · Audio species log</h5>${wave()}<table><tr><th>Species</th><th>Detections</th><th>Model confidence</th></tr>${(SPECIES[p.hab]||SPECIES.forest).map(r=>`<tr><td>${r[0]}</td><td>${Math.round(r[1]*(p.audio||40)/120)}</td><td>${r[2]}%</td></tr>`).join('')}</table><div style="font-size:11px;color:#6b7a73;margin-top:6px">Detections below 85% confidence go to a human reviewer before they are counted.</div></div>
+   <div class="sec"><h5>4 · Physical samples</h5><table><tr><th>Sample</th><th>Type</th><th>Custody</th><th>Status</th></tr><tr><td>S-01</td><td>Water, 250 mL</td><td>Sealed, logged</td><td>✓ Results in</td></tr><tr><td>S-02</td><td>Water, 250 mL</td><td>Sealed, logged</td><td>✓ Results in</td></tr><tr><td>S-03</td><td>${p.hab==='forest'?'Canopy leaf':'Water, 250 mL'}</td><td>Sealed, logged</td><td>${p.st==='ready'?'✓ Results in':'At state lab'}</td></tr></table></div>
+   <div class="sec"><h5>5 · Safety and access</h5><p>Flown under FAA Part 107 (${p.air}), visual line of sight, ${p.land.toLowerCase()}. No NPS or Wilderness land flown.${p.sens?' Sensitive species locations are generalized per Wisconsin Natural Heritage Inventory rules.':''}</p></div>
+   <div class="stamp" id="stamp">✓ READY TO SHARE WITH ${curFmt}</div>`;
+  if(!animate){$$('#doc .sec').forEach(s=>s.classList.add('in'));renderChecks(p.st==='ready'?12:p.st==='rev'?9:7);if(p.st==='ready')$('#stamp').classList.add('in');}}
+$('#gen').onclick=()=>{if(role==='viewer')return toast('Partner viewers cannot package data');renderDoc(true);renderChecks(0);const secs=$$('#doc .sec');let i=0,c=0;
+  const iv=setInterval(()=>{if(i<secs.length)secs[i++].classList.add('in');if(c<12)renderChecks(++c);if(c>=12&&i>=secs.length){clearInterval(iv);$('#stamp').classList.add('in');toast('Dataset packaged for '+curFmt+' · 12 of 12 checks passed');
+    const p=projects.find(x=>x.id==$('#rProj').value);if(p&&p.st!=='live'){p.st='ready';p.pct=100;drawAll();}audit.unshift(['📦',roleName()+' packaged a dataset for '+curFmt,'now']);drawFeed();}},180);};
+$('#copyRep').onclick=async()=>{const t=$('#doc').innerText;try{await navigator.clipboard.writeText(t);toast('Summary copied')}catch(e){toast('Copy blocked by this browser')}};
+$('#expRep').onclick=()=>toast('Exported for '+curFmt+': GeoTIFF, WAV, CSV (demo)');
+$('#tours').onclick=()=>toast('Post-MVP: virtual nature tours, deep-forest footage and audio from home');
+
+/* ---------- pilot modal ---------- */
+function openPilot(){$('#modal').innerHTML=`<div style="padding:28px 30px"><span class="tag">Free 30-day Wisconsin pilot</span><h2 style="margin:8px 0 6px;font-size:24px">Sign up for a free demo today</h2>
+  <p style="color:var(--ink2);margin-bottom:18px">Clean, digestible environmental data from places that are hard and unsafe to reach. We bring the drones, pilots and expertise.</p>
+  <form id="pf"><div class="form" style="padding:0;grid-template-columns:1fr 1fr"><div class="field"><label>Name</label><input required placeholder="Your name"></div><div class="field"><label>Work email</label><input required type="email" placeholder="you@firm.com"></div>
+  <div class="field"><label>Agency</label><input required placeholder="State or county agency"></div><div class="field"><label>What you monitor</label><select><option>Forest health</option><option>Wetland habitat</option><option>Wildlife (audio)</option><option>Water quality</option></select></div></div>
+  <div style="display:flex;gap:10px;margin-top:20px"><button class="btn pri" type="submit">Book my free demo</button><button class="btn gh" type="button" onclick="closeAll()">Not now</button></div></form></div>`;
+  $('#modal').classList.add('on');$('#scrim').classList.add('on');
+  $('#pf').onsubmit=e=>{e.preventDefault();$('#modal').innerHTML=`<div style="padding:40px 30px;text-align:center"><div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(182,255,92,.12);color:var(--lime);font-size:28px;box-shadow:0 0 30px rgba(182,255,92,.25)">✓</div><h2>Demo request received</h2><p style="color:var(--ink2);margin-top:6px">This is a prototype, so nothing was sent. In the live product the EcoDrone team replies within one business day.</p><button class="btn pri" style="margin-top:18px" onclick="closeAll()">Back to command center</button></div>`;};}
+$('#pilotBtn').onclick=openPilot;
+
+/* ---------- command palette ---------- */
+const cmds=[['Go to command center',()=>go('command'),'G C'],['Plan a new mission',()=>go('ingest'),'G M'],['Open data hub',()=>go('reports'),'G D'],['Package data for USGS',()=>{go('reports');setFmt('USGS');renderDoc(false)},''],['Toggle sensitive site masking',()=>$('#maskT').click(),''],['Security and access',()=>go('security'),'G S'],['Sign up for a free demo',openPilot,''],...projects.map(p=>[p.name,()=>{go('command');openProj(p.id)},p.county])];
+let palSel=0;
+function renderPal(){const q=$('#palIn').value.toLowerCase(),list=cmds.filter(c=>c[0].toLowerCase().includes(q)).slice(0,8);palSel=Math.min(palSel,list.length-1);
+  $('#palList').innerHTML=list.map((c,i)=>`<div class="it ${i===palSel?'on':''}" data-i="${i}">› ${c[0]}<small>${c[2]}</small></div>`).join('')||'<div class="it">No matches</div>';
+  $$('#palList .it[data-i]').forEach(el=>el.onclick=()=>{closeAll();list[+el.dataset.i][1]()});return list;}
+function openPal(){$('#pal').classList.add('on');$('#scrim').classList.add('on');$('#palIn').value='';palSel=0;renderPal();setTimeout(()=>$('#palIn').focus(),50);}
+$('#cmdk').onclick=openPal;$('#palIn').oninput=()=>{palSel=0;renderPal()};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();}
+  if(e.key==='Escape')closeAll();
+  if($('#pal').classList.contains('on')){const l=renderPal();if(e.key==='ArrowDown'){palSel=Math.min(palSel+1,l.length-1);renderPal();e.preventDefault()}if(e.key==='ArrowUp'){palSel=Math.max(palSel-1,0);renderPal();e.preventDefault()}if(e.key==='Enter'&&l[palSel]){closeAll();l[palSel][1]()}}});
+
+/* ---------- AI analysis theater ---------- */
+const AN={c:$('#anc'),x:null,W:0,H:0,t0:0,raf:0,parts:[],pid:1,skip:false};AN.x=AN.c.getContext('2d');
+const STG=[[0,2.6,'Collect','Visual, audio and physical samples','Drones fly where crews cannot safely go, collecting images, sound recordings and physical samples.'],
+ [2.6,4.6,'Clean','About 6% removed: blur, duplicates, noise','EcoDrone sorts every record by type and removes what is unusable, about 6% on a typical flight: blurry frames, duplicates, wind noise.'],
+ [4.6,8.2,'Fuse','All sources into one 3D habitat model','Photos are stitched into a 3D point cloud of the habitat, and every recording and sample is pinned to the exact spot it came from.'],
+ [8.2,11.6,'Detect','Findings, each traced to its evidence','The model flags what your agency cares about. Every finding links to the exact images, audio and samples behind it, and anything below 85% confidence goes to a human.'],
+ [11.6,14.2,'Deliver','Digestible dashboard and exports','Findings become a plain-language dashboard and clean exports for DNR, USGS or BLM.'],
+ [14.2,15.6,'Verify','Safety and quality checks','Twelve safety and quality checks run before anything is shared. Your team stays the decision maker.']];
+const TOTAL=15.6;
+const FINDS={wet:[{gi:12,gj:22,r:5,t:'♪ SANDHILL CRANE · 212 CALLS',s:'186 min audio · 6 recorders',c:'#3cf0d0',cf:'96%'},{gi:33,gj:10,r:4.5,t:'NEST COUNT · +9% VS 2025',s:'1,140 images · 2 flights',c:'#b6ff5c',cf:'92%'},{gi:38,gj:26,r:4,t:'REED CANARY GRASS · +4 AC',s:'610 multispectral images',c:'#ff5d6c',cf:'89%'},{gi:22,gj:6,r:4,t:'RARE NEST · MASKED (NHI)',s:'WI Natural Heritage Inventory',c:'#8f86ff',cf:'100%'}],
+ forest:[{gi:12,gj:22,r:5,t:'♪ BARRED OWL · 47 CALLS',s:'94 min audio · 4 recorders',c:'#3cf0d0',cf:'93%'},{gi:33,gj:10,r:4.5,t:'CANOPY STRESS · 6% (NDVI)',s:'1,120 multispectral images',c:'#ffb547',cf:'91%'},{gi:38,gj:26,r:4,t:'BUCKTHORN · 3 NEW PATCHES',s:'640 images · leaf sample S-03',c:'#ff5d6c',cf:'88%'},{gi:22,gj:6,r:4,t:'RARE NEST · MASKED (NHI)',s:'WI Natural Heritage Inventory',c:'#8f86ff',cf:'100%'}],
+ shore:[{gi:12,gj:22,r:5,t:'BLUFF EROSION · 1.2 FT',s:'1,750 images · 3 control points',c:'#ffb547',cf:'95%'},{gi:33,gj:10,r:4.5,t:'♪ BANK SWALLOW COLONY',s:'48 min audio · 2 recorders',c:'#3cf0d0',cf:'90%'},{gi:38,gj:26,r:4,t:'WATER · NO ALGAL TOXIN',s:'10 water samples · state lab',c:'#b6ff5c',cf:'99%'},{gi:22,gj:6,r:4,t:'RARE NEST · MASKED (NHI)',s:'WI Natural Heritage Inventory',c:'#8f86ff',cf:'100%'}]};
+let FIND=FINDS.wet,ANK=12.3;
+const NX=48,NZ=34;let cloud=[];
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const h=noise(i*14,j*14)*1+Math.exp(-((i-12)**2+(j-22)**2)/30)*-.9;cloud.push({i,j,h});}
+cloud.forEach(p=>{p.f=-1;FIND.forEach((f,k)=>{if(Math.hypot(p.i-f.gi,p.j-f.gj)<f.r)p.f=k})});
+function anSize(){const r=AN.c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);AN.W=r.width;AN.H=r.height;AN.c.width=r.width*d;AN.c.height=r.height*d;AN.x.setTransform(d,0,0,d,0,0);}
+function proj(p,t){const M=AN.W<760,S=M?AN.W*.98:Math.min(AN.W*.46,AN.H*.9),a=-.6+t*.16,tl=.62;
+  const x3=(p.i/NX-.5)*S,z3=(p.j/NZ-.5)*S*.72,y3=-p.h*S*.07;
+  const xr=x3*Math.cos(a)-z3*Math.sin(a),zr=x3*Math.sin(a)+z3*Math.cos(a);
+  const yr=y3*Math.cos(tl)-zr*Math.sin(tl),zz=y3*Math.sin(tl)+zr*Math.cos(tl),f=900/(900+zz);
+  return [AN.W*(M?.5:.54)+xr*f,AN.H*(M?.4:.53)+yr*f,f];}
+function cardRect(i){const W=AN.W,H=AN.H;return W<760?{x:W*.04+(i%2)*W*.48,y:H*.585+(i>>1)*H*.1,w:W*.44,h:H*.085}:{x:W*.765,y:H*(.37+i*.12),w:W*.2,h:H*.1};}
+const ease=k=>k<0?0:k>1?1:k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function runAnalysis(pid){if(typeof pid==='number')AN.pid=pid;const p=projects.find(x=>x.id===AN.pid)||projects[0];$('#anTitle').textContent=p.name;FIND=FINDS[p.hab]||FINDS.forest;ANK=((p.imgs||1860)+(p.audio||40)*12+(p.samples||6))/1500;cloud.forEach(q=>{q.f=-1;FIND.forEach((f,k)=>{if(Math.hypot(q.i-f.gi,q.j-f.gj)<f.r)q.f=k})});
+  $('#an').classList.add('on');anSize();
+  const L=[AN.H*.32,AN.H*.5,AN.H*.68],N=1500;AN.parts=[];
+  for(let k=0;k<N;k++){const ty=k%10<6?0:k%10<9?1:2;const bad=Math.random()<.06;
+    AN.parts.push({ty,bad,sp:Math.random()*2.1,y0:AN.H*(.15+Math.random()*.7),lx:AN.W*(.2+Math.random()*.11),ly:L[ty]+(Math.random()-.5)*AN.H*.09,ci:bad?-1:(k*7919)%cloud.length,
+      dl:Math.random()*1.3,card:Math.random()*4|0,cx2:Math.random(),cy2:Math.random(),vy:0});}
+  AN.t0=performance.now();AN.skip=false;cancelAnimationFrame(AN.raf);AN.raf=requestAnimationFrame(anFrame);}
+const TYC=['#3cf0d0','#8f86ff','#b6ff5c'],TYN=['VISUAL','AUDIO','PHYSICAL SAMPLES'];
+const CARDS=['Habitat dashboard','Audio species log','Sample custody log','DNR · USGS · BLM export'];
+function anFrame(now){const X=AN.x,W=AN.W,H=AN.H;let t=(now-AN.t0)/1000;if(AN.skip)t=TOTAL;
+  X.clearRect(0,0,W,H);
+  // background rings
+  X.strokeStyle='rgba(60,240,208,.05)';for(let r=120;r<Math.max(W,H);r+=90){X.beginPath();X.arc(W*.54,H*.53,r,0,7);X.stroke();}
+  const si=STG.findIndex(s=>t>=s[0]&&t<s[1]),cur=si<0?5:si;
+  $$('#anSteps .as').forEach((el,i)=>{el.classList.toggle('act',i===cur&&t<TOTAL);el.classList.toggle('done',t>=STG[i][1])});
+  $('#anK').textContent=`STAGE ${cur+1} OF 6 · ${STG[cur][2].toUpperCase()}`;if($('#anP').dataset.s!=cur){$('#anP').dataset.s=cur;$('#anP').textContent=STG[cur][4];}
+  $('#anBar').style.width=Math.min(100,t/TOTAL*100)+'%';
+  // lanes
+  const fuse=ease((t-4.6)/3);
+  if(t<6.5){const la=1-ease((t-4.6)/1.6);[.32,.5,.68].forEach((ly,i)=>{X.globalAlpha=.8*la;X.strokeStyle=TYC[i];X.setLineDash([2,6]);X.beginPath();X.moveTo(W*.18,H*ly);X.lineTo(W*.33,H*ly);X.stroke();X.setLineDash([]);
+    X.fillStyle=TYC[i];X.font='600 10px JetBrains Mono';X.fillText(TYN[i],W*.2,H*ly-H*.06);X.globalAlpha=1;});
+    // classifier gate
+    X.globalAlpha=la;X.strokeStyle='rgba(60,240,208,.5)';X.strokeRect(W*.17,H*.2,2,H*.6);X.fillStyle='rgba(60,240,208,.08)';X.fillRect(W*.17,H*.2+((t*120)%(H*.6)),2,40);X.globalAlpha=1;}
+  // cloud wireframe
+  const cA=ease((t-5.4)/2.4);
+  if(cA>0){const pts=cloud.map(p=>proj(p,t));X.lineWidth=.6;X.strokeStyle=`rgba(60,240,208,${.10*cA})`;X.beginPath();
+    for(let j=0;j<NZ;j+=2)for(let i=0;i<NX;i++){const q=pts[j*NX+i];i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]);}
+    for(let i=0;i<NX;i+=2)for(let j=0;j<NZ;j++){const q=pts[j*NX+i];j?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]);}X.stroke();
+    // scan plane
+    if(t>5.4&&t<8.2){const sj=((t-5.4)*7)%NZ;X.strokeStyle='rgba(182,255,92,.6)';X.lineWidth=1.6;X.beginPath();for(let i=0;i<NX;i++){const q=proj({i,j:sj,h:noise(i*14,sj*14)},t);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]);}X.stroke();}}
+  // particles
+  let nin=0,nrm=0,npt=0;const comp=t>=11.6;
+  AN.parts.forEach(p=>{if(t<p.sp)return;nin++;let x,y,col=TYC[p.ty],a=1,sz=1.6;
+    const k=ease((t-p.sp)/1.1);const lx=-20+(p.lx+20)*k;const yk=ease((lx-W*.08)/(W*.1));const ly=p.y0+(p.ly-p.y0)*yk;
+    x=lx+Math.sin(t*2+p.cx2*9)*2;y=ly+Math.cos(t*1.7+p.cy2*9)*2;
+    if(p.bad){if(t>2.8+p.dl*.8){const d=t-(2.8+p.dl*.8);y+=d*d*160;x+=d*20;a=Math.max(0,1-d*1.2);col='#ff5d6c';sz=2;if(d>0)nrm++;}if(a<=0)return;}
+    else{const fk=ease((t-4.6-p.dl)/1.5);if(fk>0){const c=cloud[p.ci],q=proj(c,t);x=x+(q[0]-x)*fk;y=y+(q[1]-y)*fk;sz=1.1+q[2]*1.1;
+        if(fk>=1)npt++;const hc=(c.h+2)/4;if(fk>.6&&t<8.2)col=`hsl(${170-hc*80},90%,${50+hc*15}%)`;
+        if(t>=8.2&&c.f>=0&&t>8.4+c.f*.7){col=FIND[c.f].c;sz+=.8;}else if(t>=8.2)col=`rgba(150,230,210,${.55})`;}
+      if(comp){const ck=ease((t-11.6-p.dl*.6)/1.4);if(ck>0){const cr=cardRect(p.card),cxp=cr.x+p.cx2*cr.w,cyp=cr.y+p.cy2*cr.h;x=x+(cxp-x)*ck;y=y+(cyp-y)*ck;a=1-ck*.75;}}}
+    X.globalAlpha=a;X.fillStyle=col;X.fillRect(x-sz/2,y-sz/2,sz,sz);});
+  X.globalAlpha=1;
+  // detections callouts
+  let nf=0;if(t>=8.2){FIND.forEach((f,k)=>{const st=8.4+k*.7;if(t<st)return;nf++;const kk=ease((t-st)/.5),fade=comp?Math.max(.25,1-(t-11.6)/1.5):1;
+    const q=proj({i:f.gi,j:f.gj,h:noise(f.gi*14,f.gj*14)},t);X.globalAlpha=kk*fade;X.strokeStyle=f.c;X.lineWidth=1.4;
+    X.beginPath();X.arc(q[0],q[1],14+Math.sin(t*4+k)*3,0,7);X.stroke();X.beginPath();X.arc(q[0],q[1],26*kk,0,7);X.globalAlpha=kk*.3*fade;X.stroke();X.globalAlpha=kk*fade;
+    const M=W<760,FS=M?9:11,FS2=M?8.5:10,side=q[0]<W*(M?.5:.54)?-1:1,lx=q[0]+side*(M?26:70+k*8),ly=M?(k===3?q[1]+62:q[1]-40-k*4):q[1]-60-k*6;X.beginPath();X.moveTo(q[0]+side*14,q[1]-6);X.lineTo(lx,ly);X.lineTo(lx+side*16,ly);X.stroke();
+    X.font='500 '+FS2+'px JetBrains Mono';const sub=M?f.cf:'↳ '+f.s+' · '+f.cf,sw=X.measureText(sub).width;X.font='700 '+FS+'px JetBrains Mono';const tw=Math.max(X.measureText(f.t).width,sw)+(M?14:20);let bx=side>0?lx+16:lx-16-tw;bx=Math.max(6,Math.min(W-tw-6,bx));const bh=M?32:40,pd=M?7:9;
+    X.fillStyle='rgba(4,14,16,.88)';X.fillRect(bx,ly-26,tw,bh);X.strokeRect(bx,ly-26,tw,bh);X.fillStyle=f.c;X.fillText(f.t,bx+pd,ly-(M?13:11));
+    X.fillStyle='#9fb6b0';X.font='500 '+FS2+'px JetBrains Mono';X.fillText(sub,bx+pd,ly+(M?1:5));X.globalAlpha=1;});}
+  // report cards
+  if(t>=11.2){const ca=ease((t-11.2)/.6);CARDS.forEach((c,i)=>{const cr=cardRect(i),x=cr.x,y=cr.y,w=cr.w,h=cr.h,fill=ease((t-11.8-i*.45)/1.4);
+    X.globalAlpha=ca;X.fillStyle='rgba(8,20,24,.85)';X.strokeStyle=fill>=1?'rgba(182,255,92,.6)':'rgba(60,240,208,.35)';X.lineWidth=1;X.fillRect(x,y,w,h);X.strokeRect(x,y,w,h);
+    X.fillStyle='#e8f5f1';X.font=(W<760?'600 10.5px':'600 12px')+' Space Grotesk';X.fillText(c,x+10,y+18);
+    for(let r=0;r<3;r++){X.fillStyle='rgba(255,255,255,.07)';X.fillRect(x+12,y+32+r*10,w-24,4);X.fillStyle=r===2?'#b6ff5c':'#3cf0d0';X.fillRect(x+12,y+32+r*10,(w-24)*Math.max(0,Math.min(1,fill*1.3-r*.15)),4);}
+    if(fill>=1){X.fillStyle='#b6ff5c';X.font='700 11px JetBrains Mono';X.fillText('✓',x+w-20,y+20);}X.globalAlpha=1;});}
+  // verify stamp
+  if(t>=14.2){const k=ease((t-14.2)/.6);X.save();const s0=W<760?Math.min(1,W/400)*.82:1;X.translate(W*(W<760?.5:.54),H*(W<760?.4:.5));X.rotate(-.06);X.scale((1.4-.4*k)*s0,(1.4-.4*k)*s0);X.globalAlpha=k;
+    X.strokeStyle='#b6ff5c';X.lineWidth=2;X.shadowColor='#b6ff5c';X.shadowBlur=20;X.strokeRect(-180,-34,360,68);X.shadowBlur=0;
+    X.fillStyle='#b6ff5c';X.font='700 22px Space Grotesk';X.textAlign='center';X.fillText('12 / 12 CHECKS PASSED',0,-2);X.font='500 11px JetBrains Mono';X.fillStyle='#cfe';X.fillText('SAFE TO SHARE · AWAITING YOUR APPROVAL',0,20);X.restore();X.textAlign='left';}
+  $('#aIn').textContent=Math.round(nin*ANK).toLocaleString();$('#aRm').textContent=Math.round(nrm*ANK).toLocaleString();$('#aPt').textContent=(npt*1180).toLocaleString();$('#aFd').textContent=nf;
+  const cf=t<4.6?0:Math.min(96,Math.round(40+(t-4.6)/9.6*56));$('#aCf').textContent=cf?cf+'%':'--';$('#aCfB').style.width=cf+'%';
+  if(t<TOTAL+.2)AN.raf=requestAnimationFrame(anFrame);}
+$('#anSteps').innerHTML=STG.map((s,i)=>`<div class="as"><b>${i+1} · ${s[2]}</b><span>${s[3]}</span></div>`).join('');
+$('#anReplay').onclick=()=>runAnalysis();$('#anSkip').onclick=()=>{AN.skip=true;if(!AN.raf||true){cancelAnimationFrame(AN.raf);AN.raf=requestAnimationFrame(anFrame);}};
+function anClose(){$('#an').classList.remove('on');cancelAnimationFrame(AN.raf);}
+$('#anClose').onclick=anClose;$('#anDone').onclick=()=>{anClose();toReport(AN.pid);};
+window.addEventListener('resize',()=>{if($('#an').classList.contains('on'))anSize();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#an').classList.contains('on'))anClose();});
+cmds.unshift(['Run AI analysis on a site',()=>runAnalysis(1),'AI']);
+
+drawAll();drawRings();setFmt('WI DNR');
+</script>
+</body>
+</html>
