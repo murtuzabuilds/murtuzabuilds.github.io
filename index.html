@@ -2293,7 +2293,7 @@ $('branches').innerHTML=items.map(([it,sub],i)=>{const y=ys[i],d=`M485 165 C 575
     rows.forEach((r,y)=>{ for(let x=0;x<C;x++) L[y*C+x]=(+r[x])/9*4; });
     const pick=v=>{ const f=Math.floor(v), q=v-f; return Math.max(0,Math.min(4,f+(Math.random()<q?1:0)+(v>.4&&Math.random()<.08?(Math.random()<.5?-1:1):0))); };
     for(let i=0;i<L.length;i++) cur[i]=L[i]<.35?0:pick(L[i]);
-    const isStar=(y,x)=>host.dataset.map==='ai'&&y<=30&&x>=104;
+    const isStar=(y,x)=>(host.dataset.map==='ai'&&y<=30&&x>=104)||(host.dataset.map==='foot'&&y<=26);
     const mk=c=>{const p=document.createElement('pre');p.className=c;host.append(p);return p;}; const bl=mk('glow'), cr=mk(''), sb=mk('glow star'), sc=mk('star'), gl=mk('glint'), all=[bl,cr,sb,sc,gl]; const life=new Uint8Array(R*C); const starIdx=[]; for(let y=0;y<R;y++)for(let x=0;x<C;x++) if(isStar(y,x)&&L[y*C+x]>1.5) starIdx.push(y*C+x);
     const text=st=>{ let s=''; for(let y=0;y<R;y++){ for(let x=0;x<C;x++) s+=(isStar(y,x)===st)?CH[cur[y*C+x]]:' '; s+='\n'; } return s; };
     const paint=()=>{ const a=text(false), z=text(true); bl.textContent=a; cr.textContent=a; sb.textContent=z; sc.textContent=z; if(starIdx.length){ let s=''; for(let y=0;y<R;y++){ for(let x=0;x<C;x++){ const k=y*C+x; s+=life[k]?(life[k]>2?'\u2588':'\u2593'):' '; } s+='\n'; } gl.textContent=s; } };
