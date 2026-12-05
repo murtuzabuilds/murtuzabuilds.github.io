@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Murtuza is a product manager building AI products from discovery to go-to-market, with a master's specializing in Human-Computer Interaction and an MBA in Technology Strategy and Product Management (STEM) from the Wisconsin School of Business.">
-<meta name="theme-color" content="#FCFCFB">
+<meta name="theme-color" content="#0A0A0C">
 <meta property="og:title" content="Murtuza Builds">
 <meta property="og:description" content="Product manager building AI products, from discovery to go-to-market. M.S. specializing in Human-Computer Interaction, MBA in Technology Strategy and Product Management (STEM).">
 <meta property="og:type" content="website">
@@ -30,7 +30,7 @@ p,li,dd,td,figcaption,blockquote,.lede{text-wrap:pretty}
 </style>
 
 <meta name="robots" content="noindex, nofollow, noarchive">
-<script>(function(){var t=null;try{t=localStorage.getItem('theme-v2');}catch(e){}document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark';})();</script>
+<script>document.documentElement.dataset.theme='dark';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
@@ -3198,9 +3198,9 @@ $('askForm').addEventListener('submit',e=>{e.preventDefault(); const q=input.val
 /* A real model answers, but only from the site's own passages: the Worker checks every answer cites a passage
    and uses no number that passage doesn't have. If the model is slow, down or unsure, the written answer shows instead. */
 const AI_URL='https://umbra-drafter.murtuzabuilds.workers.dev/ask'; let prevQ='';
-const NOTE="I don't have that on record, so I won't guess. That one is best asked directly: murtuzabuilds@gmail.com.";
+const NOTE="Ooh, that one's best asked to him directly! Drop him a line at murtuzabuilds@gmail.com or grab a 20-minute slot right here on the page.";
 const srcLink=d=>`<a href="#${d.open?'portfolio':d.src[1]}" data-close ${d.open?`data-open="${d.open}"`:''}>${d.src[0]}</a>`;
-function askAI(q,docs){ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
+function askAI(q,docs){ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),15000);
   return fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
     body:JSON.stringify({question:q.slice(0,300),prev:prevQ.slice(0,200),passages:docs.map(d=>({text:d.a,src:d.src[0]}))})})
     .then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(tm)); }
@@ -3216,16 +3216,18 @@ async function answer(q){
   if(follow){ const p=retrieve(prevQ); if(p) p.all.slice(0,2).forEach(x=>{ if(!docs.includes(x.d)) docs.push(x.d); }); }
   const t0=performance.now(); dispatchEvent(new CustomEvent('mojo',{detail:'think'})); const ai=docs.length?await askAI(q,docs):null; dispatchEvent(new CustomEvent('mojo',{detail:'done'})); prevQ=q;
   let text, html;
-  if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
+  if(ai&&ai.ask==='him'){
+    text="Ha, I'm his biggest fan, so I might be a little biased on that one! It's a great question to ask him directly: drop him a line at murtuzabuilds@gmail.com or grab a 20-minute slot right here on the page."; html='';
+  } else if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
     const used=[...new Set(ai.sources.map(i=>docs[i]).filter(Boolean))]; text=ai.answer;
     const ext=(Array.isArray(ai.docs)?ai.docs:[]).filter(d=>d&&/^https:\/\/(murtuzabuilds\.com|github\.com\/murtuzabuilds)\//.test(d.url)).map(d=>{ const a=document.createElement('a'); a.href=d.url; a.target='_blank'; a.rel='noopener'; a.textContent=d.title+' ↗'; return a.outerHTML; });
     const links=[...used.map(srcLink),...ext];
     html=`<span class="aimark">AI answer</span>${links.length?`<span>Source${links.length>1?'s':''}: ${links.join(' · ')}</span>`:''}`;
-  } else if(ok&&!(ai&&ai.found===false&&!ai.reason)){ /* the model looked and said no: trust that; a failed check falls back to the written answer */
+  } else if(ok&&!(ai&&ai.found===false&&!ai.reason)&&(!ai||conf>.8)){ /* the model looked and said no: trust that; a failed check falls back to the written answer */
     text=r.d.a; const level=conf>.8?'High':'Medium';
     html=`<span class="conf">Confidence <i style="--v:${Math.round(conf*100)}%"></i> ${level}</span><span>Source: ${srcLink(r.d)}</span>${r.d.link?`<a href="${r.d.link[1]}" target="_blank" rel="noopener">${r.d.link[0]} ↗</a>`:''}`;
   } else {
-    text=NOTE; html=`<span class="conf">Confidence <i style="--v:4%"></i> Not found</span>`;
+    text=NOTE; html='';
   }
   meta.innerHTML=html; m.querySelectorAll('[data-close]').forEach(l=>l.addEventListener('click',()=>{ if(mob()) closeAsk(); }));
   if(reduce){a.textContent=text;meta.hidden=false;body.scrollTop=body.scrollHeight;return;}
@@ -4252,11 +4254,11 @@ return __OP.mount(host,opts);};
 
 <div class="mgn-rail" aria-hidden="true"><i></i><b></b><span></span></div>
 <script>
-/* Theme toggle: follows the system until the visitor picks, then remembers the pick. */
+/* Theme toggle: every visit opens in dark; the toggle switches for this visit. */
 (()=>{const btn=document.getElementById('thm'),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');if(!btn)return;
 const mode=()=>root.dataset.theme||(mq.matches?'dark':'light');
 const sync=()=>{const m=mode();btn.dataset.mode=m;btn.setAttribute('aria-label',m==='dark'?'Switch to light mode':'Switch to dark mode');btn.setAttribute('aria-pressed',m==='dark');};
-btn.addEventListener('click',()=>{const next=mode()==='dark'?'light':'dark';root.classList.add('theme-anim');root.dataset.theme=next;try{localStorage.setItem('theme-v2',next);}catch(e){}sync();setTimeout(()=>root.classList.remove('theme-anim'),450);});
+btn.addEventListener('click',()=>{const next=mode()==='dark'?'light':'dark';root.classList.add('theme-anim');root.dataset.theme=next;sync();setTimeout(()=>root.classList.remove('theme-anim'),450);});
 mq.addEventListener('change',sync);sync();})();
 /* Wide screens: crop marks at each section edge, and a rail that follows the scroll. */
 (()=>{const f=document.querySelector('.frame');if(!f)return;
