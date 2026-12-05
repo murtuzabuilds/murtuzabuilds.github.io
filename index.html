@@ -3218,7 +3218,9 @@ async function answer(q){
   let text, html;
   if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
     const used=[...new Set(ai.sources.map(i=>docs[i]).filter(Boolean))]; text=ai.answer;
-    html=`<span class="aimark">AI answer</span><span>Source${used.length>1?'s':''}: ${used.map(srcLink).join(' · ')}</span>`;
+    const ext=(Array.isArray(ai.docs)?ai.docs:[]).filter(d=>d&&/^https:\/\/(murtuzabuilds\.com|github\.com\/murtuzabuilds)\//.test(d.url)).map(d=>{ const a=document.createElement('a'); a.href=d.url; a.target='_blank'; a.rel='noopener'; a.textContent=d.title+' ↗'; return a.outerHTML; });
+    const links=[...used.map(srcLink),...ext];
+    html=`<span class="aimark">AI answer</span>${links.length?`<span>Source${links.length>1?'s':''}: ${links.join(' · ')}</span>`:''}`;
   } else if(ok&&!(ai&&ai.found===false&&!ai.reason)){ /* the model looked and said no: trust that; a failed check falls back to the written answer */
     text=r.d.a; const level=conf>.8?'High':'Medium';
     html=`<span class="conf">Confidence <i style="--v:${Math.round(conf*100)}%"></i> ${level}</span><span>Source: ${srcLink(r.d)}</span>${r.d.link?`<a href="${r.d.link[1]}" target="_blank" rel="noopener">${r.d.link[0]} ↗</a>`:''}`;
