@@ -3110,14 +3110,14 @@ async function answer(q){
   const a=m.querySelector('.a'), meta=m.querySelector('.meta');
   const r=retrieve(q); const conf=r?Math.min(1,r.s):0; const ok=r&&conf>=.45;
   /* passages for the model: the closest ones to this question, plus a couple from the last one for follow-ups */
-  const follow=prevQ&&tok(q).length<4, docs=r?r.all.slice(0,follow?4:6).map(x=>x.d):[];
+  const follow=prevQ&&tok(q).length<4, docs=r?r.all.slice(0,follow?6:8).map(x=>x.d):[];
   if(follow){ const p=retrieve(prevQ); if(p) p.all.slice(0,2).forEach(x=>{ if(!docs.includes(x.d)) docs.push(x.d); }); }
   const t0=performance.now(); const ai=docs.length?await askAI(q,docs):null; prevQ=q;
   let text, html;
   if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
     const used=[...new Set(ai.sources.map(i=>docs[i]).filter(Boolean))]; text=ai.answer;
     html=`<span class="aimark">AI answer</span><span>Source${used.length>1?'s':''}: ${used.map(srcLink).join(' · ')}</span>`;
-  } else if(ok){
+  } else if(ok&&!(ai&&ai.found===false&&!ai.reason)){ /* the model looked and said no: trust that; a failed check falls back to the written answer */
     text=r.d.a; const level=conf>.8?'High':'Medium';
     html=`<span class="conf">Confidence <i style="--v:${Math.round(conf*100)}%"></i> ${level}</span><span>Source: ${srcLink(r.d)}</span>${r.d.link?`<a href="${r.d.link[1]}" target="_blank" rel="noopener">${r.d.link[0]} ↗</a>`:''}`;
   } else {
