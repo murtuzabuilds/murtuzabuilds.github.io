@@ -303,19 +303,29 @@ footer{border-top:1px solid var(--line)}
 /* ---------- Ask (grounded assistant) ---------- */
 .ask-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;height:42px;padding:0 8px 0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line-2);box-shadow:0 12px 30px -12px rgba(0,0,0,.28);cursor:pointer;font-size:13.5px}
 .ask-fab svg{width:14px;height:14px}
-.ask{position:fixed;inset:0;z-index:80;display:grid;place-items:start center;padding:12vh 16px 16px;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.ask-box{width:min(620px,100%);background:var(--card);border:1px solid var(--line-2);box-shadow:0 30px 80px -30px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:76vh}
-.ask-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ask{position:fixed;right:16px;bottom:16px;z-index:80;pointer-events:none}
+.ask>*{pointer-events:auto}
+.ask-box{width:min(392px,calc(100vw - 32px));height:min(600px,calc(100vh - 32px));background:var(--card);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 30px 80px -30px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;animation:askin .4s cubic-bezier(.2,1.1,.3,1)}
+@keyframes askin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.ask-head{display:flex;align-items:center;gap:10px;padding:13px 14px 12px 16px;border-bottom:1px solid var(--line)}
+.ask-head .mj-mini{width:30px;height:28px;flex:none}
+.ask-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.ask-id b{font-size:15px;font-weight:600}.ask-id span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.ask-id i{width:6px;height:6px;border-radius:50%;background:#3BE8B0}.ask-id i[hidden]{display:none}
+.ask-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:18px;line-height:1;cursor:pointer}.ask-x:hover{color:var(--ink);border-color:var(--line-2)}
+.ask-send{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer}.ask-top .ask-send svg{width:15px;height:15px;color:var(--accent-ink)}
+.ask-top{display:flex;align-items:center;gap:8px;margin:0 12px 12px;padding:5px 5px 5px 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--soft)}
+.ask-top:focus-within{border-color:var(--accent)}
 .ask-top svg{flex:none;width:16px;height:16px;color:var(--accent)}
-.ask-top input{flex:1;border:0;background:transparent;outline:none;font-size:16px;min-width:0}
-.ask-body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.ask-top input{flex:1;border:0;background:transparent;outline:none;font-size:15px;min-width:0;color:var(--ink)}
+.ask-body{flex:1;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 .ask-note{font-size:15px;line-height:1.5;color:var(--ink)}
-.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.sugs:empty{display:none}
 .sugs button{border:1px solid var(--line-2);background:var(--soft);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
 .sugs button:hover{border-color:var(--accent)}
 .msg{display:flex;flex-direction:column;gap:8px}
-.msg .q{align-self:flex-end;background:var(--ink);color:var(--frame);padding:7px 12px;font-size:13.5px;max-width:85%}
-.msg .a{font-size:14.5px;line-height:1.6;max-width:62ch}
+.msg .q{align-self:flex-end;background:var(--accent);color:var(--accent-ink);padding:8px 13px;font-size:14px;max-width:85%;border-radius:16px 16px 4px 16px}
+.msg .a{font-size:14.5px;line-height:1.55;max-width:62ch;background:var(--soft);padding:10px 13px;border-radius:16px 16px 16px 4px;align-self:flex-start}
 .meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .conf{display:inline-flex;align-items:center;gap:6px}
 .conf i{display:inline-block;width:46px;height:4px;background:var(--soft-2);position:relative;overflow:hidden}
@@ -341,8 +351,10 @@ html[data-theme="light"] .mj-shadow{background:radial-gradient(closest-side,rgba
 .mj-say{position:absolute;right:calc(100% - 4px);bottom:calc(100% - 18px);width:max-content;max-width:min(220px,calc(100vw - 110px));padding:8px 12px 9px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg);font:500 13px/1.4 var(--sans,inherit);text-align:left;box-shadow:0 16px 40px -18px rgba(0,0,0,.65);opacity:0;transform:translateY(6px) scale(.92);transform-origin:right bottom;transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 .mj-say.on{opacity:1;transform:none}
 .mojo.away{opacity:0;transform:translateY(16px) scale(.85);pointer-events:none;transition:opacity .25s,transform .3s}
-.mojo{transition:opacity .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
-.ask-top .mj-mini{width:26px;height:26px;flex:none}
+.mojo.docked{right:calc(min(392px,100vw - 32px) + 22px);bottom:calc(min(600px,100vh - 32px) - 62px)}
+.mojo{transition:opacity .3s,right .6s cubic-bezier(.3,1.25,.4,1),bottom .6s cubic-bezier(.3,1.25,.4,1)}
+.ask-top input{font-size:16px}
+@media (max-width:640px){.ask{left:0;right:0;bottom:0}.ask-box{width:100%;height:62vh;border-radius:20px 20px 0 0;border-bottom:0}.mojo.docked{right:14px;bottom:calc(62vh + 6px)}}
 @media (max-width:640px){.mojo{width:52px;height:62px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}.mj-bot{width:52px;height:54px}.mj-shadow{width:30px;margin-left:-15px}.mj-tag{display:none}.mj-say{font-size:12.5px;max-width:calc(100vw - 96px)}}
 @media (prefers-reduced-motion:reduce){.mj-tag i{animation:none}}
 
@@ -1893,17 +1905,16 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
 </button>
 
 <div class="ask" id="ask" hidden>
-  <div class="ask-box" role="dialog" aria-modal="true" aria-label="Ask Mojo">
-    <form class="ask-top" id="askForm" autocomplete="off">
-      <svg class="mj-mini" viewBox="0 0 120 110" aria-hidden="true"><circle cx="10" cy="56" r="9" fill="#6F86FF"/><circle cx="110" cy="56" r="9" fill="#6F86FF"/><line x1="60" y1="16" x2="60" y2="6" stroke="#AEB8CF" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="5" r="5.5" fill="#6F86FF"/><rect x="16" y="16" width="88" height="78" rx="34" fill="#EEF2FA"/><rect x="27" y="35" width="66" height="44" rx="17" fill="#070B16"/><rect x="42" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/><rect x="68" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/></svg>
-      <input id="askInput" type="text" placeholder="Type your question" aria-label="Your question">
-      <kbd>esc</kbd>
-    </form>
+  <div class="ask-box" role="dialog" aria-modal="false" aria-label="Ask Mojo">
+    <div class="ask-head"><svg class="mj-mini" viewBox="0 0 120 110" aria-hidden="true"><circle cx="10" cy="56" r="9" fill="#6F86FF"/><circle cx="110" cy="56" r="9" fill="#6F86FF"/><line x1="60" y1="16" x2="60" y2="6" stroke="#AEB8CF" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="5" r="5.5" fill="#6F86FF"/><rect x="16" y="16" width="88" height="78" rx="34" fill="#EEF2FA"/><rect x="27" y="35" width="66" height="44" rx="17" fill="#070B16"/><rect x="42" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/><rect x="68" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/></svg><div class="ask-id"><b>Mojo</b><span><i id="askLive" hidden></i>Murtuza's personal AI agent</span></div><button type="button" class="ask-x" id="askX" aria-label="Close">&times;</button></div>
     <div class="ask-body" id="askBody">
-      <div class="ask-note">Hi, I'm Mojo, Murtuza's personal AI agent. Ask me anything!</div>
-      <div class="sugs" id="sugs"></div>
+      <div class="msg host"><div class="a">Hi, I'm Mojo! Welcome to Murtuza's portfolio. Ask me anything about his work, or let me show you around.</div></div>
     </div>
-    <div class="ask-foot"><span></span><span>↵ to ask</span></div>
+    <div class="sugs" id="sugs"></div>
+    <form class="ask-top" id="askForm" autocomplete="off">
+      <input id="askInput" type="text" placeholder="Ask Mojo anything" aria-label="Your question">
+      <button type="submit" class="ask-send" aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
   </div>
 </div>
 
@@ -3149,13 +3160,39 @@ function retrieve(q){let qt=tok(q); if(!qt.length) return null;
     const norm=sc/Math.max(1.6,n*.8), it={d,s:norm}; all.push(it); if(!best||norm>best.s) best=it;}
   if(best) best.all=all.sort((x,y)=>y.s-x.s); return best;}
 const ask=$('ask'), body=$('askBody'), input=$('askInput');
-$('sugs').innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join('');
-$('sugs').addEventListener('click',e=>{if(e.target.tagName==='BUTTON') answer(e.target.textContent);});
+/* Mojo hosts from a side panel: the page stays live beside him, his suggestions follow the section in view,
+   and he can walk a visitor through the work stop by stop. */
+const sugEl=$('sugs'), mob=()=>matchMedia('(max-width:640px)').matches;
+const CTX={top:['What is he working on now?','What is his product thesis?'],work:['How does Umbra work?','Tell me about Outpost'],umbra:['How does Umbra work?','Why does the AI only draft rules?'],bridge:['How do Umbra and Outpost connect?'],outpost:['Tell me about Outpost','What did the Autonomy lab show?'],decision:['Why does the AI only draft rules?'],portfolio:['Tell me about the Google capstone','What is CardRight?'],path:['What did he do at Deloitte?','What is he doing at Lighthouse AI?'],about:['What does he bring to a product team?','What tools does he use?'],vision:['What is his product thesis?','What is The Creative Gene?'],contact:['When is he available?','What roles is he looking for?']};
+const TOUR=[
+ ['work',"Lovely to have you here! Murtuza builds AI products people can trust. His work opens with two flagship products, so let's start there."],
+ ['umbra',"First stop, Umbra. It governs every AI tool and model a company uses, catches sensitive data before it goes out, and turns the tools people already reach for into a plan for where to invest in AI next. The console is live, so give it a spin."],
+ ['outpost',"Next, Outpost: the control room for a crew of AI agents. Each bot earns its own limit, and anything risky waits for a person's yes. This crew is running right now, so go ahead and approve a request."],
+ ['portfolio',"Here's the rest of his work. His MBA capstone with Google is an AI win/loss workspace that cut lost-deal analysis from 3 hours to 40 minutes in user tests, built by a team of five."],
+ ['path',"This is his path: HCI, product design at Tinder, nearly five years at Deloitte, an MBA at Wisconsin, and now Senior AI Product Manager Intern at Lighthouse AI."],
+ ['contact',"And that's the tour! He graduates in May 2027 and is looking at full-time AI product roles. Email him or pick a time for a quick chat right here. What else can I tell you?"]];
+let here='top', tourI=-1;
+function chips(list){ sugEl.innerHTML=list.map(t=>`<button type="button">${t}</button>`).join(''); }
+function ctxChips(){ if(tourI>=0) return; chips([...(here==='contact'?[]:['Give me the tour']),...(CTX[here]||CTX.top)].slice(0,3)); }
+const seenIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ here=e.target.id; if(!ask.hidden) ctxChips(); } }),{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(CTX).forEach(id=>{ const el=document.getElementById(id); if(el) seenIO.observe(el); });
+function hostSay(text,next){ const m=document.createElement('div'); m.className='msg host'; m.innerHTML='<div class="a"></div>'; body.appendChild(m); const a=m.firstChild;
+  if(reduce){ a.textContent=text; body.scrollTop=body.scrollHeight; next&&next(); return; }
+  let i=0; const w=text.split(' '); const step=()=>{ i++; a.textContent=w.slice(0,i).join(' '); body.scrollTop=body.scrollHeight; if(i<w.length) setTimeout(step,18+Math.random()*22); else next&&next(); }; setTimeout(step,180); }
+function tourGo(i){ tourI=i; const [id,line]=TOUR[i], el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  dispatchEvent(new CustomEvent('mojo',{detail:'cheer'})); sugEl.innerHTML='';
+  hostSay(line,()=>{ if(i<TOUR.length-1) chips(['Next stop',"I'll explore from here"]); else { tourI=-1; ctxChips(); } }); }
+sugEl.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; const v=t.textContent;
+  if(v==='Give me the tour') tourGo(0);
+  else if(v==='Next stop') tourGo(tourI+1);
+  else if(v==="I'll explore from here"){ tourI=-1; sugEl.innerHTML=''; hostSay("Enjoy! I'm right here whenever you want me.",ctxChips); }
+  else { tourI=-1; answer(v); } });
 let lastFocus=null;
-function openAsk(q){lastFocus=document.activeElement; ask.hidden=false; input.value=''; setTimeout(()=>input.focus(),20); if(typeof q==='string'&&q) answer(q);}
-function closeAsk(){ask.hidden=true; if(lastFocus&&lastFocus.focus) lastFocus.focus();}
-document.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>openAsk(b.dataset.ask||'')));
-ask.addEventListener('click',e=>{if(e.target===ask) closeAsk();});
+function openAsk(q){lastFocus=document.activeElement; ask.hidden=false; ctxChips(); if(!mob()) setTimeout(()=>input.focus({preventScroll:true}),40); if(typeof q==='string'&&q) answer(q);}
+function closeAsk(){ask.hidden=true; if(lastFocus&&lastFocus.focus&&lastFocus.id!=='mojo') lastFocus.focus({preventScroll:true});}
+document.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{ if(!ask.hidden&&b.id==='mojo') closeAsk(); else openAsk(b.dataset.ask||''); }));
+$('askX').addEventListener('click',closeAsk);
 addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault(); ask.hidden?openAsk():closeAsk();} else if(e.key==='Escape'&&!ask.hidden) closeAsk(); });
 $('askForm').addEventListener('submit',e=>{e.preventDefault(); const q=input.value.trim(); if(q){ if(window.opEvent) opEvent('Answer a visitor: '+(q.length>44?q.slice(0,43)+'...':q)); answer(q); input.value='';}});
 /* A real model answers, but only from the site's own passages: the Worker checks every answer cites a passage
@@ -3188,10 +3225,10 @@ async function answer(q){
   } else {
     text=NOTE; html=`<span class="conf">Confidence <i style="--v:4%"></i> Not found</span>`;
   }
-  meta.innerHTML=html; m.querySelectorAll('[data-close]').forEach(l=>l.addEventListener('click',()=>closeAsk()));
+  meta.innerHTML=html; m.querySelectorAll('[data-close]').forEach(l=>l.addEventListener('click',()=>{ if(mob()) closeAsk(); }));
   if(reduce){a.textContent=text;meta.hidden=false;body.scrollTop=body.scrollHeight;return;}
   a.textContent=''; let i=0; const words=text.split(' ');
-  const step=()=>{i++; a.textContent=words.slice(0,i).join(' '); body.scrollTop=body.scrollHeight; if(i<words.length) setTimeout(step,22+Math.random()*28); else meta.hidden=false;};
+  const step=()=>{i++; a.textContent=words.slice(0,i).join(' '); body.scrollTop=body.scrollHeight; if(i<words.length) setTimeout(step,22+Math.random()*28); else { meta.hidden=false; body.scrollTop=body.scrollHeight; } };
   setTimeout(step,Math.max(0,260-(performance.now()-t0)));
 }
 
@@ -4270,7 +4307,7 @@ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;lastMove=performanc
 addEventListener('scroll',()=>{vel+=scrollY-sy; sy=scrollY;},{passive:true});
 el.addEventListener('pointerenter',()=>{hover=true;pop=1;mood();});
 el.addEventListener('pointerleave',()=>{hover=false;mood();});
-addEventListener('mojo',e=>{think=e.detail==='think';mood();});
+addEventListener('mojo',e=>{ if(e.detail==='cheer'){ pop=1; } else think=e.detail==='think'; mood();});
 function mood(){ const h=(hover||pop>.5)&&!think;
   happy.setAttribute('opacity',h?1:0); lids.setAttribute('opacity',h?0:1); mouth.setAttribute('opacity',h?.9:0);
   blush.setAttribute('opacity',h?.5:0); dots.setAttribute('opacity',think?1:0); }
@@ -4303,7 +4340,7 @@ function frame(now){
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) requestAnimationFrame(frame); });
 requestAnimationFrame(frame);
 /* hide while the chat is open, come back after */
-if(ask) new MutationObserver(()=>{ el.classList.toggle('away',!ask.hidden); if(!ask.hidden) say.classList.remove('on'); }).observe(ask,{attributes:true,attributeFilter:['hidden']});
+if(ask) new MutationObserver(()=>{ el.classList.toggle('docked',!ask.hidden); el.setAttribute('aria-expanded',String(!ask.hidden)); if(!ask.hidden){ say.classList.remove('on'); pop=1; mood(); } }).observe(ask,{attributes:true,attributeFilter:['hidden']});
 /* little lines as the visitor explores, each once */
 let saidAt=-1e9, sayTimer=0;
 let said=0; const MAXSAY=matchMedia('(max-width:640px)').matches?1:3;
@@ -4316,7 +4353,7 @@ const seen=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>{ const id=e.target.id; if(e.isIntersecting&&!seen.has(id)){ if(speak(LINES[id])) seen.add(id); } }),{threshold:.35});
 Object.keys(LINES).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
 /* show the live dot only when the AI behind Mojo answers */
-fetch('https://umbra-drafter.murtuzabuilds.workers.dev/health').then(r=>r.ok?r.json():null).then(h=>{ if(h&&h.ok&&h.keyed){ const d=document.getElementById('mojoLive'); d.hidden=false; el.title='Mojo is live'; } }).catch(()=>{});
+fetch('https://umbra-drafter.murtuzabuilds.workers.dev/health').then(r=>r.ok?r.json():null).then(h=>{ if(h&&h.ok&&h.keyed){ const d=document.getElementById('mojoLive'); d.hidden=false; const d2=document.getElementById('askLive'); if(d2) d2.hidden=false; el.title='Mojo is live'; } }).catch(()=>{});
 })();
 </script>
 </body>
