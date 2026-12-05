@@ -325,6 +325,26 @@ footer{border-top:1px solid var(--line)}
 .dots{display:inline-flex;gap:4px;padding:6px 0}.dots i{width:5px;height:5px;border-radius:50%;background:var(--ink-3);animation:askdot 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .ask-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
+/* ---------- Mojo: Murtuza's AI agent, a little hovering bot that lives on the page ---------- */
+.mojo{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;width:92px;height:108px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mojo:focus-visible{outline:none}.mojo:focus-visible .mj-bot{filter:drop-shadow(0 0 0 2px var(--accent))}
+.mj-float{position:absolute;inset:0;will-change:transform;perspective:420px}
+.mj-bot{position:absolute;left:0;top:0;width:92px;height:96px;transform-style:preserve-3d;will-change:transform;overflow:visible}
+.mj-bot svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-shadow{position:absolute;left:50%;bottom:0;width:54px;height:10px;margin-left:-27px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));will-change:transform,opacity}
+html[data-theme="light"] .mj-shadow{background:radial-gradient(closest-side,rgba(20,28,60,.26),rgba(20,28,60,0))}
+.mj-tag{position:absolute;right:calc(100% + 6px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:7px;white-space:nowrap;height:34px;padding:0 13px 0 11px;border-radius:999px;background:var(--card);border:1px solid var(--line-2);box-shadow:0 12px 30px -16px rgba(0,0,0,.6);font:500 13.5px var(--sans,inherit);color:var(--ink);opacity:0;transform:translateX(8px) scale(.96);transform-origin:right center;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+.mj-tag i{width:7px;height:7px;border-radius:50%;background:#3BE8B0;box-shadow:0 0 0 0 rgba(59,232,176,.55);animation:mjlive 2s infinite}
+.mj-tag i[hidden]{display:none}
+@keyframes mjlive{0%{box-shadow:0 0 0 0 rgba(59,232,176,.5)}70%{box-shadow:0 0 0 7px rgba(59,232,176,0)}100%{box-shadow:0 0 0 0 rgba(59,232,176,0)}}
+.mojo:hover .mj-tag,.mojo:focus-visible .mj-tag,.mojo.tag-on .mj-tag{opacity:1;transform:none}
+.mj-say{position:absolute;right:calc(100% - 4px);bottom:calc(100% - 18px);width:max-content;max-width:min(250px,calc(100vw - 140px));padding:10px 13px 11px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 var(--sans,inherit);text-align:left;box-shadow:0 16px 40px -18px rgba(0,0,0,.65);opacity:0;transform:translateY(6px) scale(.92);transform-origin:right bottom;transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.mj-say.on{opacity:1;transform:none}
+.mojo.away{opacity:0;transform:translateY(16px) scale(.85);pointer-events:none;transition:opacity .25s,transform .3s}
+.mojo{transition:opacity .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+.ask-top .mj-mini{width:26px;height:26px;flex:none}
+@media (max-width:640px){.mojo{width:70px;height:84px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.mj-bot{width:70px;height:73px}.mj-shadow{width:42px;margin-left:-21px}.mj-tag{display:none}.mj-say{font-size:12.5px;max-width:calc(100vw - 110px)}}
+@media (prefers-reduced-motion:reduce){.mj-tag i{animation:none}}
 
 /* ---------- Morphing cursor (fine pointers only) ---------- */
 .cur{position:fixed;left:0;top:0;z-index:100;pointer-events:none;width:22px;height:22px;margin:-2px 0 0 -2px;opacity:0;transition:opacity .2s}
@@ -1460,7 +1480,7 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   <div class="sub"><p class="sub-lead">I turn complex workflows into AI products people can trust. I&nbsp;write the test before I trust the model.</p><p>With a background in HCI, nearly five years in Deloitte product strategy, and an MBA focused on technology strategy and product management, I work across product discovery, AI system design, and go-to-market strategy.</p><p>My current work explores how AI agents should act, when they should ask for approval, and how teams can measure whether they are reliable enough to trust.</p></div>
   <div class="ctas">
     <a class="btn" href="#work">See the work</a>
-    <button class="btn dark" type="button" data-ask>Ask my portfolio <kbd style="background:transparent;color:inherit;border-color:currentColor;opacity:.6">⌘K</kbd></button>
+    <button class="btn dark" type="button" data-ask>Ask Mojo <kbd style="background:transparent;color:inherit;border-color:currentColor;opacity:.6">⌘K</kbd></button>
   </div>
   <div class="stage" id="heroStage" tabindex="0" role="img" aria-label="Interactive simulation of AI automation: a sphere of 4,200 embedded data vectors. Hovering queries the data; clicking collapses it into an intelligence core that plans a workflow and dispatches agents, with one step waiting for human approval.">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
@@ -1764,13 +1784,13 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   <div class="faq">
     <div class="intro">
       <h2 class="rv">Questions I<br>get asked.</h2>
-      <p>For anything else, ask my AI agent in the corner.</p>
+      <p>For anything else, ask Mojo, my AI agent, in the corner.</p>
       <div class="mail"><code id="email">murtuzabuilds@gmail.com</code><button type="button" id="copyEmail">Copy</button></div>
     </div>
     <div class="qs">
       <details open><summary>What kind of PM role are you looking for?</summary><p>Product manager roles, especially on AI products: agents, copilots and workflow tools where the interaction model is still being worked out. I'm most useful where design, engineering and go-to-market meet.</p></details>
       <details><summary>What are you working on right now?</summary><p>Finishing my MBA, interning as a Senior AI Product Manager, and leading an AI PM capstone with Google on win/loss analytics. On the side I keep sharpening Umbra, Outpost and CardRight.</p></details>
-      <details><summary>What does Human-AI Interaction mean in practice?</summary><p>Deciding where the AI acts alone, where it asks first, and where it steps aside. Then designing the signals that keep a person informed and in control, like confidence, sources and an easy undo. My AI agent on this page is a small example: it answers from my work, shows its sources and says when it doesn't know.</p></details>
+      <details><summary>What does Human-AI Interaction mean in practice?</summary><p>Deciding where the AI acts alone, where it asks first, and where it steps aside. Then designing the signals that keep a person informed and in control, like confidence, sources and an easy undo. Mojo, the AI agent on this page, is a small example: it answers from my work, shows its sources and says when it doesn't know.</p></details>
       <details><summary>Do you still design and build?</summary><p>Yes. I started as a product designer at Tinder, I prototype in Figma, and I build my own AI tools, like a PRD-to-Jira pipeline in n8n and Nova AI, a context-aware voice assistant.</p></details>
       <details><summary>When are you available?</summary><p>I graduate from the Wisconsin School of Business in May 2027 and am looking at full-time AI product roles from then.</p></details>
     </div>
@@ -1822,20 +1842,65 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   <div class="lb-cap" id="lbCap"></div>
 </div>
 
-<button class="ask-fab" type="button" data-ask aria-label="Ask my portfolio">
-  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c.6 3.6 1.7 5.2 8 8-6.3 2.8-7.4 4.4-8 8-.6-3.6-1.7-5.2-8-8 6.3-2.8 7.4-4.4 8-8z" fill="var(--accent)"/></svg>
-  <span class="lbl2">Ask my portfolio</span><kbd>⌘K</kbd>
+<button class="mojo" id="mojo" type="button" data-ask aria-label="Ask Mojo, Murtuza's AI agent">
+  <span class="mj-float">
+    <span class="mj-say" id="mojoSay" role="status" aria-live="polite"></span>
+    <span class="mj-tag"><i id="mojoLive" hidden></i>Ask Mojo</span>
+    <span class="mj-bot">
+      <svg viewBox="0 0 120 125" aria-hidden="true">
+        <defs>
+          <radialGradient id="mjBody" cx="34%" cy="26%" r="82%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#EEF2FA"/><stop offset=".82" stop-color="#C5CEE0"/><stop offset="1" stop-color="#9FAAC2"/></radialGradient>
+          <linearGradient id="mjBelly" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#3A4A74" stop-opacity="0"/><stop offset="1" stop-color="#3A4A74" stop-opacity=".28"/></linearGradient>
+          <linearGradient id="mjScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101A30"/><stop offset="1" stop-color="#03050B"/></linearGradient>
+          <radialGradient id="mjEar" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#C9D4FF"/><stop offset=".45" stop-color="#6F86FF"/><stop offset="1" stop-color="#2A3FC0"/></radialGradient>
+          <radialGradient id="mjBeacon" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#A9B9FF"/><stop offset="1" stop-color="#3455FA"/></radialGradient>
+          <radialGradient id="mjGlow"><stop offset="0" stop-color="#B8C6FF" stop-opacity=".95"/><stop offset=".45" stop-color="#6F86FF" stop-opacity=".55"/><stop offset="1" stop-color="#6F86FF" stop-opacity="0"/></radialGradient>
+          <filter id="mjEyeGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="mjSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+        </defs>
+        <ellipse class="mj-thrust" cx="60" cy="111" rx="17" ry="11" fill="url(#mjGlow)"/>
+        <path d="M49 97 L71 97 L66 104 L54 104 Z" fill="#2A3350"/>
+        <line x1="60" y1="24" x2="60" y2="11" stroke="#AEB8CF" stroke-width="3.2" stroke-linecap="round"/>
+        <circle class="mj-halo" cx="60" cy="8" r="10" fill="#6F86FF" opacity=".22"/>
+        <circle class="mj-beacon" cx="60" cy="8" r="6" fill="url(#mjBeacon)"/>
+        <circle cx="10" cy="62" r="9.5" fill="url(#mjEar)"/>
+        <circle cx="110" cy="62" r="9.5" fill="url(#mjEar)"/>
+        <rect x="16" y="22" width="88" height="78" rx="34" fill="url(#mjBody)"/>
+        <rect x="16" y="22" width="88" height="78" rx="34" fill="url(#mjBelly)"/>
+        <rect x="16.6" y="22.6" width="86.8" height="76.8" rx="33.4" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2"/>
+        <ellipse class="mj-spec" cx="40" cy="33" rx="13" ry="5.5" fill="#FFFFFF" opacity=".85" transform="rotate(-18 40 33)" filter="url(#mjSoft)"/>
+        <g class="mj-face">
+          <rect x="27" y="41" width="66" height="44" rx="17" fill="url(#mjScreen)"/>
+          <rect x="27" y="41" width="66" height="44" rx="17" fill="none" stroke="#7F93C9" stroke-opacity=".35" stroke-width="1"/>
+          <rect x="33" y="44.5" width="38" height="6" rx="3" fill="#FFFFFF" opacity=".07"/>
+          <g class="mj-eyes" filter="url(#mjEyeGlow)">
+            <g class="mj-lids">
+              <rect class="mj-eye" x="42" y="54" width="10" height="16" rx="5" fill="#D9E7FF"/>
+              <rect class="mj-eye" x="68" y="54" width="10" height="16" rx="5" fill="#D9E7FF"/>
+            </g>
+            <g class="mj-happy" opacity="0" fill="none" stroke="#D9E7FF" stroke-width="3.6" stroke-linecap="round">
+              <path d="M41 64 Q47 55 53 64"/><path d="M67 64 Q73 55 79 64"/>
+            </g>
+            <path class="mj-mouth" d="M55 74 Q60 78.5 65 74" fill="none" stroke="#D9E7FF" stroke-width="2.6" stroke-linecap="round" opacity="0"/>
+            <g class="mj-dots" fill="#D9E7FF" opacity="0"><circle cx="52" cy="77" r="2"/><circle cx="60" cy="77" r="2"/><circle cx="68" cy="77" r="2"/></g>
+          </g>
+          <g class="mj-blush" opacity="0" fill="#FF8FB1"><ellipse cx="36" cy="73" rx="5" ry="2.6"/><ellipse cx="84" cy="73" rx="5" ry="2.6"/></g>
+        </g>
+      </svg>
+    </span>
+  </span>
+  <span class="mj-shadow"></span>
 </button>
 
 <div class="ask" id="ask" hidden>
-  <div class="ask-box" role="dialog" aria-modal="true" aria-label="Ask my portfolio">
+  <div class="ask-box" role="dialog" aria-modal="true" aria-label="Ask Mojo">
     <form class="ask-top" id="askForm" autocomplete="off">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c.6 3.6 1.7 5.2 8 8-6.3 2.8-7.4 4.4-8 8-.6-3.6-1.7-5.2-8-8 6.3-2.8 7.4-4.4 8-8z" fill="currentColor"/></svg>
+      <svg class="mj-mini" viewBox="0 0 120 110" aria-hidden="true"><circle cx="10" cy="56" r="9" fill="#6F86FF"/><circle cx="110" cy="56" r="9" fill="#6F86FF"/><line x1="60" y1="16" x2="60" y2="6" stroke="#AEB8CF" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="5" r="5.5" fill="#6F86FF"/><rect x="16" y="16" width="88" height="78" rx="34" fill="#EEF2FA"/><rect x="27" y="35" width="66" height="44" rx="17" fill="#070B16"/><rect x="42" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/><rect x="68" y="48" width="10" height="16" rx="5" fill="#D9E7FF"/></svg>
       <input id="askInput" type="text" placeholder="Type your question" aria-label="Your question">
       <kbd>esc</kbd>
     </form>
     <div class="ask-body" id="askBody">
-      <div class="ask-note">I'm Murtuza's AI agent. Ask me anything you'd ask him.</div>
+      <div class="ask-note">Hi, I'm Mojo, Murtuza's AI agent. Ask me anything you'd ask him.</div>
       <div class="sugs" id="sugs"></div>
     </div>
     <div class="ask-foot"><span></span><span>↵ to ask</span></div>
@@ -3067,7 +3132,8 @@ const KB=[
   {k:'where located location based live city madison',a:'He\'s based in Madison, Wisconsin.',src:['Footer','contact']},
   {k:'contact email reach talk meet call book schedule chat coffee linkedin',a:'Email murtuzabuilds@gmail.com, connect on LinkedIn (linkedin.com/in/momurtuza), see his code on GitHub (github.com/murtuzabuilds), or pick a day in the calendar below.',src:['Contact','contact'],link:['LinkedIn','https://linkedin.com/in/momurtuza']},
   {k:'accomplishment accomplishments achievement achievements impact result results biggest best proud proudest metric metrics numbers success wins',a:'A few, with numbers. At Lighthouse AI, on a RAG regulatory verification product, his 150-query eval set and a scheduled scraping pipeline raised retrieval hit rate from 78% to 93%. At Deloitte, an AI pilot he defined, covering $48M in claims, automated 38% of intake, holding errors under 2%. At Tinder, his onboarding redesign cut drop-off 11% in an A/B test on 400K new users. His Google MBA capstone prototype cut lost-deal analysis from 3 hours to 40 minutes in user tests. On his own, Umbra\'s AI drafted 46 of 51 test policies right, against 28 for rules alone.',src:['Highlights','stats']},
-  {k:'hi hello hey greetings start help',a:'Hi. Ask me anything about his work: Umbra, Outpost and CardRight, his path so far, his education, or when he is available.',src:['Selected Work','work']},
+  {k:'hi hello hey greetings start help',a:'Hi, I\'m Mojo, Murtuza\'s AI agent. Ask me about his work, his products, his path so far, his education, or when he is available.',src:['Selected Work','work']},
+  {e:['mojo'],k:'mojo who are you you bot agent assistant name yourself chatbot how do you work',a:'I\'m Mojo, Murtuza\'s AI agent. I answer from his work on this site with a live model, show the sources behind each answer, and say so when I don\'t know.',src:['Questions I get asked','contact']},
   {k:'why hire strength strengths unique value bring fit stand out management',a:'He brings design training, product and go-to-market strategy, and hands-on AI product work together, so the user, the model and the market stay in one head.',src:['Capabilities','about']}
 ];
 const SUG=['What is he working on now?','Tell me about Outpost','Tell me about Umbra','Tell me about Conatus','What is his product thesis?','When is he available?'];
@@ -3111,7 +3177,7 @@ async function answer(q){
   /* passages for the model: the closest ones to this question, plus a couple from the last one for follow-ups */
   const follow=prevQ&&tok(q).length<4, docs=r?r.all.slice(0,follow?6:8).map(x=>x.d):[];
   if(follow){ const p=retrieve(prevQ); if(p) p.all.slice(0,2).forEach(x=>{ if(!docs.includes(x.d)) docs.push(x.d); }); }
-  const t0=performance.now(); const ai=docs.length?await askAI(q,docs):null; prevQ=q;
+  const t0=performance.now(); dispatchEvent(new CustomEvent('mojo',{detail:'think'})); const ai=docs.length?await askAI(q,docs):null; dispatchEvent(new CustomEvent('mojo',{detail:'done'})); prevQ=q;
   let text, html;
   if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
     const used=[...new Set(ai.sources.map(i=>docs[i]).filter(Boolean))]; text=ai.answer;
@@ -4191,5 +4257,66 @@ marks();tick();addEventListener('scroll',tick,{passive:true});addEventListener('
 (function(){var run=function(){document.querySelectorAll('p,li,dd,td,figcaption,blockquote,h2,h3').forEach(function(e){if(e.closest('svg,pre,code,[contenteditable]'))return;var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),n,last=null;while(n=w.nextNode()){if(/\S/.test(n.textContent))last=n}
 if(!last||(e.textContent||'').trim().split(/\s+/).length<4)return;var t=last.textContent,m=t.match(/^([\s\S]*?)(\S+) (\S+\s*)$/);if(m&&(m[2]+m[3]).trim().length<=24)last.textContent=m[1]+m[2]+' '+m[3];});};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();addEventListener('load',function(){run();setTimeout(run,1500);});})();</script>
+<script>
+/* ---------- Mojo: hovers, blinks, follows your cursor and speaks up as you explore ---------- */
+(()=>{
+const el=document.getElementById('mojo'); if(!el) return;
+const q=s=>el.querySelector(s), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, fine=matchMedia('(pointer:fine)').matches;
+const flt=q('.mj-float'), bot=q('.mj-bot'), shadow=q('.mj-shadow'), face=q('.mj-face'), eyes=q('.mj-eyes'), lids=q('.mj-lids'), eyeEls=[...el.querySelectorAll('.mj-eye')];
+const happy=q('.mj-happy'), mouth=q('.mj-mouth'), blush=q('.mj-blush'), dots=q('.mj-dots'), spec=q('.mj-spec'), thrust=q('.mj-thrust'), halo=q('.mj-halo'), say=document.getElementById('mojoSay'), ask=document.getElementById('ask');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let mx=innerWidth*.5, my=innerHeight*.4, lastMove=-1e9, sy=scrollY, vel=0, lag=0, gx=0, gy=0, tx=0, ty=0, wanderAt=0, hover=false, think=false, pop=0;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;lastMove=performance.now();},{passive:true});
+addEventListener('scroll',()=>{vel+=scrollY-sy; sy=scrollY;},{passive:true});
+el.addEventListener('pointerenter',()=>{hover=true;pop=1;mood();});
+el.addEventListener('pointerleave',()=>{hover=false;mood();});
+addEventListener('mojo',e=>{think=e.detail==='think';mood();});
+function mood(){ const h=(hover||pop>.5)&&!think;
+  happy.setAttribute('opacity',h?1:0); lids.setAttribute('opacity',h?0:1); mouth.setAttribute('opacity',h?.9:0);
+  blush.setAttribute('opacity',h?.5:0); dots.setAttribute('opacity',think?1:0); }
+/* blinking: every few seconds, sometimes twice */
+let blinkAt=performance.now()+2200, blinkStart=-1e9;
+function blinkTick(now){ if(now>blinkAt){ blinkStart=now; blinkAt=now+(Math.random()<.22?240:2400+Math.random()*4200); }
+  const p=(now-blinkStart)/150; const s=p>=0&&p<1?1-Math.sin(p*Math.PI)*.92:1;
+  eyeEls.forEach(e=>e.style.transform=`scaleY(${s.toFixed(3)})`); }
+eyeEls.forEach(e=>{e.style.transformBox='fill-box';e.style.transformOrigin='center';});
+function frame(now){
+  const t=now/1000;
+  const bob=reduce?0:Math.sin(t*2.1)*5, dx=reduce?0:Math.sin(t*.37)*9+Math.sin(t*.93)*3, dy=reduce?0:Math.sin(t*.51)*3;
+  vel*=.88; lag+=(clamp(-vel*.35,-22,22)-lag)*.12; const lean=clamp(vel*.12,-12,12);
+  const r=bot.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.55;
+  if(think){ tx=-.45; ty=-.85; }
+  else if(fine&&now-lastMove<5000){ tx=clamp((mx-cx)/320,-1,1); ty=clamp((my-cy)/320,-1,1); }
+  else if(now>wanderAt){ wanderAt=now+1600+Math.random()*2600; tx=Math.random()*1.6-1.1; ty=Math.random()*1.2-.7; }
+  gx+=(tx-gx)*.14; gy+=(ty-gy)*.14; pop=Math.max(0,pop-.012);
+  flt.style.transform=`translate3d(${dx.toFixed(1)}px,${(bob+dy+lag).toFixed(1)}px,0)`;
+  bot.style.transform=`rotateY(${(gx*20).toFixed(1)}deg) rotateX(${(-gy*13).toFixed(1)}deg) rotateZ(${(lean+gx*3).toFixed(1)}deg) scale(${hover?1.07:1})`;
+  eyes.style.transform=`translate(${(gx*7).toFixed(2)}px,${(gy*4.5).toFixed(2)}px)`;
+  face.style.transform=`translate(${(gx*2.6).toFixed(2)}px,${(gy*2).toFixed(2)}px)`;
+  spec.style.transform=`translate(${(-gx*4).toFixed(2)}px,${(-gy*2).toFixed(2)}px)`;
+  const k=1-(bob+dy+lag)/60; shadow.style.transform=`scale(${clamp(k,.6,1.15).toFixed(3)})`; shadow.style.opacity=clamp(k*.9,.3,1).toFixed(2);
+  thrust.style.opacity=(.65+Math.random()*.3+(hover?.1:0)).toFixed(2); thrust.style.transform=`scaleY(${(.9+Math.random()*.25).toFixed(2)})`; thrust.style.transformOrigin='60px 104px';
+  halo.setAttribute('r',(10+Math.sin(t*3)*2.2).toFixed(2)); halo.setAttribute('opacity',(.18+Math.sin(t*3)*.08).toFixed(3));
+  blinkTick(now); if(pop>0&&pop<.5&&!hover) mood();
+  if(!document.hidden) requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) requestAnimationFrame(frame); });
+requestAnimationFrame(frame);
+/* hide while the chat is open, come back after */
+if(ask) new MutationObserver(()=>{ el.classList.toggle('away',!ask.hidden); if(!ask.hidden) say.classList.remove('on'); }).observe(ask,{attributes:true,attributeFilter:['hidden']});
+/* little lines as the visitor explores, each once */
+let saidAt=-1e9, sayTimer=0;
+function speak(text,ms=4600){ const now=performance.now(); if((ask&&!ask.hidden)||now-saidAt<9000) return false; saidAt=now;
+  say.textContent=text; say.classList.add('on'); pop=1; mood(); clearTimeout(sayTimer); sayTimer=setTimeout(()=>say.classList.remove('on'),ms); return true; }
+let greeted=false; try{ greeted=sessionStorage.getItem('mojoHi')==='1'; }catch(e){}
+setTimeout(()=>{ if(speak(greeted?"I'm here whenever you want me. Ask away!":"Hi, I'm Mojo, Murtuza's AI agent. Ask me anything!",5200)) try{sessionStorage.setItem('mojoHi','1');}catch(e){} },greeted?9000:3200);
+const LINES={work:'Want the 30-second version of any project? Ask me.',umbra:'Curious how Umbra decides which AI gets in? Ask me.',outpost:'Outpost runs bots like me. Ask me how it keeps us in check.',about:'Ask me what he brings to a product team.',path:'Ask me about any chapter of his path.',contact:"Ask me when he's available to start."};
+const seen=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>{ const id=e.target.id; if(e.isIntersecting&&!seen.has(id)){ if(speak(LINES[id])) seen.add(id); } }),{threshold:.35});
+Object.keys(LINES).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
+/* show the live dot only when the AI behind Mojo answers */
+fetch('https://umbra-drafter.murtuzabuilds.workers.dev/health').then(r=>r.ok?r.json():null).then(h=>{ if(h&&h.ok&&h.keyed){ const d=document.getElementById('mojoLive'); d.hidden=false; el.title='Mojo is live'; } }).catch(()=>{});
+})();
+</script>
 </body>
 </html>
