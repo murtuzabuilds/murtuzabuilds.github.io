@@ -326,24 +326,24 @@ footer{border-top:1px solid var(--line)}
 @keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .ask-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
 /* ---------- Mojo: Murtuza's AI agent, a little hovering bot that lives on the page ---------- */
-.mojo{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;width:92px;height:108px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mojo{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;width:64px;height:76px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mojo:focus-visible{outline:none}.mojo:focus-visible .mj-bot{filter:drop-shadow(0 0 0 2px var(--accent))}
 .mj-float{position:absolute;inset:0;will-change:transform;perspective:420px}
-.mj-bot{position:absolute;left:0;top:0;width:92px;height:96px;transform-style:preserve-3d;will-change:transform;overflow:visible}
+.mj-bot{position:absolute;left:0;top:0;width:64px;height:67px;transform-style:preserve-3d;will-change:transform;overflow:visible}
 .mj-bot svg{display:block;width:100%;height:100%;overflow:visible}
-.mj-shadow{position:absolute;left:50%;bottom:0;width:54px;height:10px;margin-left:-27px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));will-change:transform,opacity}
+.mj-shadow{position:absolute;left:50%;bottom:0;width:38px;height:7px;margin-left:-19px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));will-change:transform,opacity}
 html[data-theme="light"] .mj-shadow{background:radial-gradient(closest-side,rgba(20,28,60,.26),rgba(20,28,60,0))}
-.mj-tag{position:absolute;right:calc(100% + 6px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:7px;white-space:nowrap;height:34px;padding:0 13px 0 11px;border-radius:999px;background:var(--card);border:1px solid var(--line-2);box-shadow:0 12px 30px -16px rgba(0,0,0,.6);font:500 13.5px var(--sans,inherit);color:var(--ink);opacity:0;transform:translateX(8px) scale(.96);transform-origin:right center;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+.mj-tag{position:absolute;right:calc(100% + 6px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:7px;white-space:nowrap;height:30px;padding:0 12px 0 10px;border-radius:999px;background:var(--card);border:1px solid var(--line-2);box-shadow:0 12px 30px -16px rgba(0,0,0,.6);font:500 13px var(--sans,inherit);color:var(--ink);opacity:0;transform:translateX(8px) scale(.96);transform-origin:right center;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
 .mj-tag i{width:7px;height:7px;border-radius:50%;background:#3BE8B0;box-shadow:0 0 0 0 rgba(59,232,176,.55);animation:mjlive 2s infinite}
 .mj-tag i[hidden]{display:none}
 @keyframes mjlive{0%{box-shadow:0 0 0 0 rgba(59,232,176,.5)}70%{box-shadow:0 0 0 7px rgba(59,232,176,0)}100%{box-shadow:0 0 0 0 rgba(59,232,176,0)}}
 .mojo:hover .mj-tag,.mojo:focus-visible .mj-tag,.mojo.tag-on .mj-tag{opacity:1;transform:none}
-.mj-say{position:absolute;right:calc(100% - 4px);bottom:calc(100% - 18px);width:max-content;max-width:min(250px,calc(100vw - 140px));padding:10px 13px 11px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 var(--sans,inherit);text-align:left;box-shadow:0 16px 40px -18px rgba(0,0,0,.65);opacity:0;transform:translateY(6px) scale(.92);transform-origin:right bottom;transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.mj-say{position:absolute;right:calc(100% - 4px);bottom:calc(100% - 18px);width:max-content;max-width:min(220px,calc(100vw - 110px));padding:8px 12px 9px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg);font:500 13px/1.4 var(--sans,inherit);text-align:left;box-shadow:0 16px 40px -18px rgba(0,0,0,.65);opacity:0;transform:translateY(6px) scale(.92);transform-origin:right bottom;transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 .mj-say.on{opacity:1;transform:none}
 .mojo.away{opacity:0;transform:translateY(16px) scale(.85);pointer-events:none;transition:opacity .25s,transform .3s}
 .mojo{transition:opacity .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
 .ask-top .mj-mini{width:26px;height:26px;flex:none}
-@media (max-width:640px){.mojo{width:70px;height:84px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.mj-bot{width:70px;height:73px}.mj-shadow{width:42px;margin-left:-21px}.mj-tag{display:none}.mj-say{font-size:12.5px;max-width:calc(100vw - 110px)}}
+@media (max-width:640px){.mojo{width:52px;height:62px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}.mj-bot{width:52px;height:54px}.mj-shadow{width:30px;margin-left:-15px}.mj-tag{display:none}.mj-say{font-size:12.5px;max-width:calc(100vw - 96px)}}
 @media (prefers-reduced-motion:reduce){.mj-tag i{animation:none}}
 
 /* ---------- Morphing cursor (fine pointers only) ---------- */
@@ -1842,7 +1842,7 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   <div class="lb-cap" id="lbCap"></div>
 </div>
 
-<button class="mojo" id="mojo" type="button" data-ask aria-label="Ask Mojo, Murtuza's AI agent">
+<button class="mojo" id="mojo" type="button" data-ask aria-label="Ask Mojo, Murtuza's personal AI agent">
   <span class="mj-float">
     <span class="mj-say" id="mojoSay" role="status" aria-live="polite"></span>
     <span class="mj-tag"><i id="mojoLive" hidden></i>Ask Mojo</span>
@@ -1900,7 +1900,7 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
       <kbd>esc</kbd>
     </form>
     <div class="ask-body" id="askBody">
-      <div class="ask-note">Hi, I'm Mojo, Murtuza's AI agent. Ask me anything you'd ask him.</div>
+      <div class="ask-note">Hi, I'm Mojo, Murtuza's personal AI agent. Ask me anything!</div>
       <div class="sugs" id="sugs"></div>
     </div>
     <div class="ask-foot"><span></span><span>↵ to ask</span></div>
@@ -3132,8 +3132,8 @@ const KB=[
   {k:'where located location based live city madison',a:'He\'s based in Madison, Wisconsin.',src:['Footer','contact']},
   {k:'contact email reach talk meet call book schedule chat coffee linkedin',a:'Email murtuzabuilds@gmail.com, connect on LinkedIn (linkedin.com/in/momurtuza), see his code on GitHub (github.com/murtuzabuilds), or pick a day in the calendar below.',src:['Contact','contact'],link:['LinkedIn','https://linkedin.com/in/momurtuza']},
   {k:'accomplishment accomplishments achievement achievements impact result results biggest best proud proudest metric metrics numbers success wins',a:'A few, with numbers. At Lighthouse AI, on a RAG regulatory verification product, his 150-query eval set and a scheduled scraping pipeline raised retrieval hit rate from 78% to 93%. At Deloitte, an AI pilot he defined, covering $48M in claims, automated 38% of intake, holding errors under 2%. At Tinder, his onboarding redesign cut drop-off 11% in an A/B test on 400K new users. His Google MBA capstone prototype cut lost-deal analysis from 3 hours to 40 minutes in user tests. On his own, Umbra\'s AI drafted 46 of 51 test policies right, against 28 for rules alone.',src:['Highlights','stats']},
-  {k:'hi hello hey greetings start help',a:'Hi, I\'m Mojo, Murtuza\'s AI agent. Ask me about his work, his products, his path so far, his education, or when he is available.',src:['Selected Work','work']},
-  {e:['mojo'],k:'mojo who are you you bot agent assistant name yourself chatbot how do you work',a:'I\'m Mojo, Murtuza\'s AI agent. I answer from his work on this site with a live model, show the sources behind each answer, and say so when I don\'t know.',src:['Questions I get asked','contact']},
+  {k:'hi hello hey greetings start help',a:'Hi, I\'m Mojo, Murtuza\'s personal AI agent. Ask me about his work, his products, his path so far, his education, or when he is available.',src:['Selected Work','work']},
+  {e:['mojo'],k:'mojo who are you you bot agent assistant name yourself chatbot how do you work',a:'I\'m Mojo, Murtuza\'s personal AI agent. I answer from his work on this site with a live model, show the sources behind each answer, and say so when I don\'t know.',src:['Questions I get asked','contact']},
   {k:'why hire strength strengths unique value bring fit stand out management',a:'He brings design training, product and go-to-market strategy, and hands-on AI product work together, so the user, the model and the market stay in one head.',src:['Capabilities','about']}
 ];
 const SUG=['What is he working on now?','Tell me about Outpost','Tell me about Umbra','Tell me about Conatus','What is his product thesis?','When is he available?'];
@@ -4282,20 +4282,20 @@ function blinkTick(now){ if(now>blinkAt){ blinkStart=now; blinkAt=now+(Math.rand
 eyeEls.forEach(e=>{e.style.transformBox='fill-box';e.style.transformOrigin='center';});
 function frame(now){
   const t=now/1000;
-  const bob=reduce?0:Math.sin(t*2.1)*5, dx=reduce?0:Math.sin(t*.37)*9+Math.sin(t*.93)*3, dy=reduce?0:Math.sin(t*.51)*3;
-  vel*=.88; lag+=(clamp(-vel*.35,-22,22)-lag)*.12; const lean=clamp(vel*.12,-12,12);
+  const bob=reduce?0:Math.sin(t*1.7)*3, dx=reduce?0:Math.sin(t*.31)*4+Math.sin(t*.83)*1.5, dy=reduce?0:Math.sin(t*.47)*1.5;
+  vel*=.88; lag+=(clamp(-vel*.2,-12,12)-lag)*.1; const lean=clamp(vel*.08,-7,7);
   const r=bot.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.55;
   if(think){ tx=-.45; ty=-.85; }
   else if(fine&&now-lastMove<5000){ tx=clamp((mx-cx)/320,-1,1); ty=clamp((my-cy)/320,-1,1); }
   else if(now>wanderAt){ wanderAt=now+1600+Math.random()*2600; tx=Math.random()*1.6-1.1; ty=Math.random()*1.2-.7; }
   gx+=(tx-gx)*.14; gy+=(ty-gy)*.14; pop=Math.max(0,pop-.012);
   flt.style.transform=`translate3d(${dx.toFixed(1)}px,${(bob+dy+lag).toFixed(1)}px,0)`;
-  bot.style.transform=`rotateY(${(gx*20).toFixed(1)}deg) rotateX(${(-gy*13).toFixed(1)}deg) rotateZ(${(lean+gx*3).toFixed(1)}deg) scale(${hover?1.07:1})`;
+  bot.style.transform=`rotateY(${(gx*16).toFixed(1)}deg) rotateX(${(-gy*10).toFixed(1)}deg) rotateZ(${(lean+gx*2).toFixed(1)}deg) scale(${hover?1.06:1})`;
   eyes.style.transform=`translate(${(gx*7).toFixed(2)}px,${(gy*4.5).toFixed(2)}px)`;
   face.style.transform=`translate(${(gx*2.6).toFixed(2)}px,${(gy*2).toFixed(2)}px)`;
   spec.style.transform=`translate(${(-gx*4).toFixed(2)}px,${(-gy*2).toFixed(2)}px)`;
   const k=1-(bob+dy+lag)/60; shadow.style.transform=`scale(${clamp(k,.6,1.15).toFixed(3)})`; shadow.style.opacity=clamp(k*.9,.3,1).toFixed(2);
-  thrust.style.opacity=(.65+Math.random()*.3+(hover?.1:0)).toFixed(2); thrust.style.transform=`scaleY(${(.9+Math.random()*.25).toFixed(2)})`; thrust.style.transformOrigin='60px 104px';
+  thrust.style.opacity=(.7+Math.sin(t*9)*.08+(hover?.12:0)).toFixed(2); thrust.style.transform=`scaleY(${(.95+Math.sin(t*7)*.06).toFixed(2)})`; thrust.style.transformOrigin='60px 104px';
   halo.setAttribute('r',(10+Math.sin(t*3)*2.2).toFixed(2)); halo.setAttribute('opacity',(.18+Math.sin(t*3)*.08).toFixed(3));
   blinkTick(now); if(pop>0&&pop<.5&&!hover) mood();
   if(!document.hidden) requestAnimationFrame(frame);
@@ -4306,11 +4306,12 @@ requestAnimationFrame(frame);
 if(ask) new MutationObserver(()=>{ el.classList.toggle('away',!ask.hidden); if(!ask.hidden) say.classList.remove('on'); }).observe(ask,{attributes:true,attributeFilter:['hidden']});
 /* little lines as the visitor explores, each once */
 let saidAt=-1e9, sayTimer=0;
-function speak(text,ms=4600){ const now=performance.now(); if((ask&&!ask.hidden)||now-saidAt<9000) return false; saidAt=now;
+let said=0; const MAXSAY=matchMedia('(max-width:640px)').matches?1:3;
+function speak(text,ms=3800){ const now=performance.now(); if((ask&&!ask.hidden)||now-saidAt<30000||said>=MAXSAY) return false; saidAt=now; said++;
   say.textContent=text; say.classList.add('on'); pop=1; mood(); clearTimeout(sayTimer); sayTimer=setTimeout(()=>say.classList.remove('on'),ms); return true; }
 let greeted=false; try{ greeted=sessionStorage.getItem('mojoHi')==='1'; }catch(e){}
-setTimeout(()=>{ if(speak(greeted?"I'm here whenever you want me. Ask away!":"Hi, I'm Mojo, Murtuza's AI agent. Ask me anything!",5200)) try{sessionStorage.setItem('mojoHi','1');}catch(e){} },greeted?9000:3200);
-const LINES={work:'Want the 30-second version of any project? Ask me.',umbra:'Curious how Umbra decides which AI gets in? Ask me.',outpost:'Outpost runs bots like me. Ask me how it keeps us in check.',about:'Ask me what he brings to a product team.',path:'Ask me about any chapter of his path.',contact:"Ask me when he's available to start."};
+if(!greeted) setTimeout(()=>{ if(speak("Hi, I'm Mojo, Murtuza's personal AI agent. Ask me anything!",4800)) try{sessionStorage.setItem('mojoHi','1');}catch(e){} },2600);
+const LINES={outpost:'Outpost runs bots like me. Ask me how it works!',contact:"Ask me when he's available to start."};
 const seen=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>{ const id=e.target.id; if(e.isIntersecting&&!seen.has(id)){ if(speak(LINES[id])) seen.add(id); } }),{threshold:.35});
 Object.keys(LINES).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
