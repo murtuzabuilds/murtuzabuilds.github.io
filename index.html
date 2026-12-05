@@ -321,6 +321,9 @@ footer{border-top:1px solid var(--line)}
 .conf i{display:inline-block;width:46px;height:4px;background:var(--soft-2);position:relative;overflow:hidden}
 .conf i::after{content:"";position:absolute;inset:0;width:var(--v,0%);background:var(--accent)}
 .meta a{color:var(--accent);text-decoration:none}
+.aimark{color:var(--accent)}
+.dots{display:inline-flex;gap:4px;padding:6px 0}.dots i{width:5px;height:5px;border-radius:50%;background:var(--ink-3);animation:askdot 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .ask-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
 
 /* ---------- Morphing cursor (fine pointers only) ---------- */
@@ -1833,10 +1836,10 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
       <kbd>esc</kbd>
     </form>
     <div class="ask-body" id="askBody">
-      <div class="ask-note">Answers come only from facts on this page. Each shows its source and a confidence level, and it says so when it doesn't know.</div>
+      <div class="ask-note">An AI answers from the facts on this page and nothing else. Each answer shows its sources, and it says so when it doesn't know.</div>
       <div class="sugs" id="sugs"></div>
     </div>
-    <div class="ask-foot"><span>Grounded retrieval · no guessing</span><span>↵ to ask</span></div>
+    <div class="ask-foot"><span>Grounded in this page · no guessing</span><span>↵ to ask</span></div>
   </div>
 </div>
 
@@ -3075,11 +3078,11 @@ const GENERIC=new Set('work worked working works do doing done build built build
 const stem=w=>w.replace(/'s$/,'').replace(/ies$/,'y').replace(/(.{4,})ing$/,'$1').replace(/(.{4,})ed$/,'$1').replace(/([^s])s$/,'$1');
 const tok=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9.'\s]/g,' ').replace(/\.(\s|$)/g,' ').split(/\s+/).map(w=>w.replace(/^'+|'+$/g,'')).filter(w=>w&&!stop.has(w));
 function retrieve(q){let qt=tok(q); if(!qt.length) return null;
-  const spec=qt.filter(w=>!GENERIC.has(stem(w))); const n=spec.length||qt.length; let best=null;
+  const spec=qt.filter(w=>!GENERIC.has(stem(w))); const n=spec.length||qt.length; let best=null; const all=[];
   for(const d of KB){ if(!d._k) d._k=d.k.split(' ').map(stem); const kt=d._k, ent=(d.e||[]).map(stem); let sc=0;
     for(const w0 of qt){ const w=stem(w0); const g=spec.length&&GENERIC.has(w)?.25:1; if(ent.includes(w)) sc+=2.5; else if(kt.includes(w)) sc+=g; else if(w.length>3&&kt.some(k=>k.length>3&&(k.startsWith(w.slice(0,4))||w.startsWith(k.slice(0,4))))) sc+=.5*g; }
-    const norm=sc/Math.max(1.6,n*.8); if(!best||norm>best.s) best={d,s:norm};}
-  return best;}
+    const norm=sc/Math.max(1.6,n*.8), it={d,s:norm}; all.push(it); if(!best||norm>best.s) best=it;}
+  if(best) best.all=all.sort((x,y)=>y.s-x.s); return best;}
 const ask=$('ask'), body=$('askBody'), input=$('askInput');
 $('sugs').innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join('');
 $('sugs').addEventListener('click',e=>{if(e.target.tagName==='BUTTON') answer(e.target.textContent);});
@@ -3090,20 +3093,41 @@ document.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()
 ask.addEventListener('click',e=>{if(e.target===ask) closeAsk();});
 addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault(); ask.hidden?openAsk():closeAsk();} else if(e.key==='Escape'&&!ask.hidden) closeAsk(); });
 $('askForm').addEventListener('submit',e=>{e.preventDefault(); const q=input.value.trim(); if(q){ if(window.opEvent) opEvent('Answer a visitor: '+(q.length>44?q.slice(0,43)+'...':q)); answer(q); input.value='';}});
-function answer(q){
+/* A real model answers, but only from the site's own passages: the Worker checks every answer cites a passage
+   and uses no number that passage doesn't have. If the model is slow, down or unsure, the written answer shows instead. */
+const AI_URL='https://umbra-drafter.murtuzabuilds.workers.dev/ask'; let prevQ='';
+const NOTE="I don't have that on record, so I won't guess. That one is best asked directly: murtuzabuilds@gmail.com.";
+const srcLink=d=>`<a href="#${d.open?'portfolio':d.src[1]}" data-close ${d.open?`data-open="${d.open}"`:''}>${d.src[0]}</a>`;
+function askAI(q,docs){ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
+  return fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
+    body:JSON.stringify({question:q.slice(0,300),prev:prevQ.slice(0,200),passages:docs.map(d=>({text:d.a,src:d.src[0]}))})})
+    .then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(tm)); }
+async function answer(q){
   const m=document.createElement('div'); m.className='msg';
-  const r=retrieve(q); const conf=r?Math.min(1,r.s):0; const ok=r&&conf>=.45;
-  const text=ok?r.d.a:"I don't have that on record, so I won't guess. That one is best asked directly: murtuzabuilds@gmail.com.";
-  const level=ok?(conf>.8?'High':'Medium'):'Not found';
-  m.innerHTML=`<div class="q"></div><div class="a"></div><div class="meta" hidden><span class="conf">Confidence <i style="--v:${ok?Math.round(conf*100):4}%"></i> ${level}</span>${ok?`<span>Source: <a href="#${r.d.open?'portfolio':r.d.src[1]}" data-close ${r.d.open?`data-open="${r.d.open}"`:''}>${r.d.src[0]}</a></span>`:''}${ok&&r.d.link?`<a href="${r.d.link[1]}" target="_blank" rel="noopener">${r.d.link[0]} ↗</a>`:''}</div>`;
+  m.innerHTML=`<div class="q"></div><div class="a"><span class="dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></span></div><div class="meta" hidden></div>`;
   m.querySelector('.q').textContent=q;
   body.appendChild(m); body.scrollTop=body.scrollHeight;
   const a=m.querySelector('.a'), meta=m.querySelector('.meta');
-  m.querySelectorAll('[data-close]').forEach(l=>l.addEventListener('click',()=>closeAsk()));
-  if(reduce){a.textContent=text;meta.hidden=false;return;}
-  let i=0; const words=text.split(' ');
+  const r=retrieve(q); const conf=r?Math.min(1,r.s):0; const ok=r&&conf>=.45;
+  /* passages for the model: the closest ones to this question, plus a couple from the last one for follow-ups */
+  const follow=prevQ&&tok(q).length<4, docs=r?r.all.slice(0,follow?4:6).map(x=>x.d):[];
+  if(follow){ const p=retrieve(prevQ); if(p) p.all.slice(0,2).forEach(x=>{ if(!docs.includes(x.d)) docs.push(x.d); }); }
+  const t0=performance.now(); const ai=docs.length?await askAI(q,docs):null; prevQ=q;
+  let text, html;
+  if(ai&&ai.found&&ai.answer&&Array.isArray(ai.sources)){
+    const used=[...new Set(ai.sources.map(i=>docs[i]).filter(Boolean))]; text=ai.answer;
+    html=`<span class="aimark">AI answer</span><span>Source${used.length>1?'s':''}: ${used.map(srcLink).join(' · ')}</span>`;
+  } else if(ok){
+    text=r.d.a; const level=conf>.8?'High':'Medium';
+    html=`<span class="conf">Confidence <i style="--v:${Math.round(conf*100)}%"></i> ${level}</span><span>Source: ${srcLink(r.d)}</span>${r.d.link?`<a href="${r.d.link[1]}" target="_blank" rel="noopener">${r.d.link[0]} ↗</a>`:''}`;
+  } else {
+    text=NOTE; html=`<span class="conf">Confidence <i style="--v:4%"></i> Not found</span>`;
+  }
+  meta.innerHTML=html; m.querySelectorAll('[data-close]').forEach(l=>l.addEventListener('click',()=>closeAsk()));
+  if(reduce){a.textContent=text;meta.hidden=false;body.scrollTop=body.scrollHeight;return;}
+  a.textContent=''; let i=0; const words=text.split(' ');
   const step=()=>{i++; a.textContent=words.slice(0,i).join(' '); body.scrollTop=body.scrollHeight; if(i<words.length) setTimeout(step,22+Math.random()*28); else meta.hidden=false;};
-  setTimeout(step,260);
+  setTimeout(step,Math.max(0,260-(performance.now()-t0)));
 }
 
 /* ---------- morphing cursor: an arrow that becomes a sparkle over anything interactive ---------- */
