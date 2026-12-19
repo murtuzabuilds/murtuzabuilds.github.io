@@ -2004,7 +2004,7 @@ function scene(cv,draw,opts={}){
 }
 const t0=performance.now();
 function frame(now){const t=reduce?2.2:(now-t0)/1000;
-  for(const s of scenes){ if(!s.cv.isConnected) continue; if(s.hoverOnly&&s.done&&!s.hover) continue; if(s.vis||!s.done){ if(s.trail&&s.done){ s.c.globalAlpha=1-s.trail; s.c.fillStyle=P.frame; s.c.fillRect(0,0,s.w,s.h); s.c.globalAlpha=1; } else s.c.clearRect(0,0,s.w,s.h); s.draw(s.c,s.w,s.h,t,s); s.done=true; s.kick*=.94; } }
+  for(const s of scenes){ if(!s.cv.isConnected||s.w<4||s.h<4) continue; if(s.hoverOnly&&s.done&&!s.hover) continue; if(s.vis||!s.done){ if(s.trail&&s.done){ s.c.globalAlpha=1-s.trail; s.c.fillStyle=P.frame; s.c.fillRect(0,0,s.w,s.h); s.c.globalAlpha=1; } else s.c.clearRect(0,0,s.w,s.h); try{ s.draw(s.c,s.w,s.h,t,s); }catch(e){} s.done=true; s.kick*=.94; } }
   if(!reduce) requestAnimationFrame(frame);}
 addEventListener('resize',()=>{scenes.forEach(s=>{s.size();s.done=false;}); if(reduce) frame(performance.now());});
 const retheme=()=>{readP();scenes.forEach(s=>s.done=false);if(reduce)frame(performance.now());};
