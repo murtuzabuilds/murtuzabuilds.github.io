@@ -4384,7 +4384,7 @@ const happy=q('.mj-happy'), mouth=q('.mj-mouth'), blush=q('.mj-blush'), dots=q('
 const hearts=q('.mj-hearts'), swirl=q('.mj-swirl'), zzz=q('.mj-zzz'), spark=q('.mj-spark'), earL=q('.mj-earL'), props=[...el.querySelectorAll('.mj-prop')];
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 /* expressions last a moment, then he goes back to himself */
-let expr='', exprUntil=0, sleeping=false, dozes=0, lastAct=performance.now(), listenUntil=0, bounce=0, wave=0, clicks=[];
+let spin=0, expr='', exprUntil=0, sleeping=false, dozes=0, lastAct=performance.now(), listenUntil=0, bounce=0, wave=0, clicks=[];
 function setExpr(x,ms){ expr=x; exprUntil=performance.now()+ms; mood(); }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let mx=innerWidth*.5, my=innerHeight*.4, lastMove=-1e9, sy=scrollY, vel=0, lag=0, gx=0, gy=0, tx=0, ty=0, wanderAt=0, hover=false, think=false, pop=0;
@@ -4422,10 +4422,11 @@ function frame(now){
   if(!sleeping&&dozes<2&&(!ask||ask.hidden)&&now-lastAct>60000){ sleeping=true; dozes++; mood(); }
   if(expr&&now>=exprUntil){ expr=''; mood(); }
   gx+=(tx-gx)*.14; gy+=(ty-gy)*.14; pop=Math.max(0,pop-.012);
-  bounce=Math.max(0,bounce-.025); wave=Math.max(0,wave-.012);
+  bounce=Math.max(0,bounce-.025); wave=Math.max(0,wave-.012); spin=Math.max(0,spin-.018);
+  const turn=reduce?0:(1-Math.pow(1-spin,3))*360*(spin>0?1:0);
   const hop=reduce?0:Math.sin(bounce*Math.PI)*9, listen=now<listenUntil?1:0, nap=sleeping?(reduce?0:Math.sin(t*1.1)*1.5):0;
   flt.style.transform=`translate3d(${dx.toFixed(1)}px,${(bob+dy+lag-hop+(sleeping?3:0)).toFixed(1)}px,0)`;
-  bot.style.transform=`rotateY(${(gx*16).toFixed(1)}deg) rotateX(${(-gy*10).toFixed(1)}deg) rotateZ(${(lean+gx*2+listen*7+(sleeping?-6+nap:0)).toFixed(1)}deg) scale(${hover?1.06:1})`;
+  bot.style.transform=`rotateY(${(gx*16+(spin>0?360-turn:0)).toFixed(1)}deg) rotateX(${(-gy*10).toFixed(1)}deg) rotateZ(${(lean+gx*2+listen*7+(sleeping?-6+nap:0)).toFixed(1)}deg) scale(${hover?1.06:1})`;
   earL.style.transform=wave>0&&!reduce?`translate(${(-Math.sin(wave*Math.PI)*3).toFixed(1)}px,${(-Math.abs(Math.sin(wave*Math.PI*5))*9*wave).toFixed(1)}px)`:'';
   if(sleeping&&!reduce){ const z=(t*.6)%1; zzz.style.transform=`translate(${(z*4).toFixed(1)}px,${(-z*8).toFixed(1)}px)`; zzz.style.opacity=(1-z).toFixed(2); }
   if(listen) halo.setAttribute('opacity',(.3+Math.sin(t*14)*.15).toFixed(3));
@@ -4458,9 +4459,14 @@ if(!greeted) setTimeout(()=>{ if(speak(hello(),5200)){ wave=1; try{sessionStorag
 /* a small prop for the part of the story in view */
 const propIO=new IntersectionObserver(es=>es.forEach(e=>{ const g=props.find(p=>p.dataset.prop===e.target.id); if(g){ g.style.transition='opacity .6s'; g.style.opacity=e.isIntersecting?1:0; } }),{threshold:.3});
 props.forEach(p=>{ const s=document.getElementById(p.dataset.prop); if(s) propIO.observe(s); });
-const LINES={outpost:"That empty dock up there is mine. I'm down here with you.",contact:"Ask me when he's available to start."};
+const LINES={outpost:"Welcome to my base of operations!",contact:"Ask me when he's available to start."};
+/* reaching Outpost: he spins with joy, waves at the base, and a light drops onto his empty dock up there */
+function welcomeBase(){ if(ask&&!ask.hidden) return false; saidAt=-1e9; said=Math.min(said,MAXSAY-1); if(!speak(LINES.outpost,2600)) return false; spin=1; bounce=1; wave=1; pop=1; mood();
+  if(window.opEvent) setTimeout(()=>opEvent('Welcomed a visitor to the base'),500);
+  setTimeout(()=>{ if(ask&&!ask.hidden) return; say.textContent="Here my crew runs Murtuza's work, and anything risky waits for his yes. That empty dock is mine. I'm down here with you!"; say.classList.add('on'); wave=1; pop=1; mood(); clearTimeout(sayTimer); sayTimer=setTimeout(()=>say.classList.remove('on'),6200); },2900);
+  return true; }
 const seen=new Set();
-const io=new IntersectionObserver(es=>es.forEach(e=>{ const id=e.target.id; if(e.isIntersecting&&!seen.has(id)){ if(speak(LINES[id])) seen.add(id); } }),{threshold:.35});
+const io=new IntersectionObserver(es=>es.forEach(e=>{ const id=e.target.id; if(e.isIntersecting&&!seen.has(id)){ if(id==='outpost'?welcomeBase():speak(LINES[id])) seen.add(id); } }),{threshold:.35});
 Object.keys(LINES).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
 /* show the live dot only when the AI behind Mojo answers */
 fetch('https://umbra-drafter.murtuzabuilds.workers.dev/health').then(r=>r.ok?r.json():null).then(h=>{ if(h&&h.ok&&h.keyed){ const d=document.getElementById('mojoLive'); d.hidden=false; const d2=document.getElementById('askLive'); if(d2) d2.hidden=false; el.title='Mojo is live'; } }).catch(()=>{});
