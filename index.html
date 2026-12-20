@@ -1415,7 +1415,11 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
 .lab-desc{font-family:var(--sans);font-size:clamp(16.5px,1.45vw,18px);line-height:1.6;color:var(--ink-2);max-width:60ch;margin-top:12px}
 #portfolio .lab{margin-top:30px}
 #portfolio .labc[hidden]{display:none!important}
-@media (min-width:1021px){#portfolio .lab[data-g] .labc:last-child{grid-column:auto}#portfolio .lab[data-g="0"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#portfolio .lab[data-g="0"] .labc .lt b{font-size:18px}#portfolio .lab[data-g="0"] .labc .lt{padding:13px 14px 15px}}
+@media (min-width:1021px){#portfolio .lab[data-g] .labc:last-child{grid-column:auto}}
+@media (min-width:761px){#portfolio .lab[data-g="0"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#portfolio .lab[data-g="0"] .labc .im::after{padding-top:50%}#portfolio .lab[data-g="0"] .labc .lt{padding:20px 22px 22px}#portfolio .lab[data-g="0"] .labc .lt b{font-size:26px}#portfolio .lab[data-g="0"] .labc .lt span{font-size:14px}}
+#portfolio .labc .im img.on{animation:labKB 9s ease-in-out infinite alternate}
+@keyframes labKB{from{transform:scale(1)}to{transform:scale(1.06) translate(-1%,-1%)}}
+@media (prefers-reduced-motion:reduce){#portfolio .labc .im img.on{animation:none}}
 @media (min-width:761px){#portfolio .lab[data-g="1"] .labc .im::after{padding-top:46%}}
 .lab-swipe{display:none}
 @media (max-width:760px){
@@ -2865,10 +2869,15 @@ const labCard0=p=>`<button type="button" class="labc" data-open="${p.id}" style=
     tabs.querySelectorAll('button').forEach(x=>{ const on=+x.dataset.g===gi; x.classList.toggle('on',on); x.setAttribute('aria-selected',on); });
     $('lab').querySelectorAll('.labc').forEach(c=>{ c.hidden=+c.dataset.g!==gi; }); $('lab').dataset.g=gi; desc.textContent=groups[gi].d; $('lab').scrollLeft=0; dispatchEvent(new Event('resize')); }); }
 coverScenes($('lab'),true);
-document.querySelectorAll('.labc').forEach(card=>{ const lv=card.querySelector('video.lv'); if(lv){ card.addEventListener('pointerenter',()=>{ if(reduce) return; if(!lv.src) lv.src=lv.dataset.src; lv.classList.add('on'); lv.play().catch(()=>{}); }); card.addEventListener('pointerleave',()=>{ lv.classList.remove('on'); lv.pause(); }); return; }
-  const imgs=[...card.querySelectorAll('.im img')], dots=[...card.querySelectorAll('.dots i')]; if(imgs.length<2) return; let k=0,tm=null;
-  const go=n=>{imgs[k].classList.remove('on');dots[k].classList.remove('on');k=n%imgs.length;imgs[k].classList.add('on');dots[k].classList.add('on');};
-  card.addEventListener('pointerenter',()=>{ if(reduce) return; go(k+1); tm=setInterval(()=>go(k+1),1100);}); card.addEventListener('pointerleave',()=>{clearInterval(tm);}); });
+/* every card is alive: canvas motifs run on their own; photo cards play their reel while on screen, faster on hover; video cards play while visible */
+document.querySelectorAll('.labc').forEach(card=>{ const lv=card.querySelector('video.lv'); const imgs=[...card.querySelectorAll('.im img')], dots=[...card.querySelectorAll('.dots i')];
+  let k=0,tm=null,vis=false,hov=false;
+  const go=n=>{ if(imgs.length<2) return; imgs[k].classList.remove('on');dots[k]&&dots[k].classList.remove('on');k=n%imgs.length;imgs[k].classList.add('on');dots[k]&&dots[k].classList.add('on');};
+  const tick=()=>{ clearInterval(tm); tm=null; if(reduce||card.hidden||!vis) return; tm=setInterval(()=>go(k+1),hov?1100:2600); };
+  const vid=on=>{ if(!lv||reduce) return; if(on){ if(!lv.src) lv.src=lv.dataset.src; lv.classList.add('on'); lv.play().catch(()=>{}); } else { lv.classList.remove('on'); lv.pause(); } };
+  new IntersectionObserver(e=>{ vis=e[0].isIntersecting; if(lv) vid(vis); else tick(); },{threshold:.35}).observe(card);
+  card.addEventListener('pointerenter',()=>{ hov=true; if(lv) vid(true); else { go(k+1); tick(); } });
+  card.addEventListener('pointerleave',()=>{ hov=false; if(lv) vid(vis); else tick(); }); });
 (()=>{ const lab=$('lab'); let down=false,sx=0,sl=0,moved=0;
   lab.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; down=true; moved=0; sx=e.clientX; sl=lab.scrollLeft; lab.classList.add('drag'); });
   addEventListener('pointermove',e=>{ if(!down) return; const dx=e.clientX-sx; moved=Math.max(moved,Math.abs(dx)); lab.scrollLeft=sl-dx; });
