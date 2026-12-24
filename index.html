@@ -274,7 +274,7 @@ details p{padding:0 18px 18px;color:var(--ink-2);font-size:14px;max-width:62ch}
 .cta{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
 .cta h2{font-size:clamp(36px,5.4vw,60px);line-height:1;letter-spacing:-.025em}
 .cta h2 em{font-family:var(--serif);font-style:italic;font-size:1.12em;letter-spacing:0}
-.cta .intro p{color:var(--ink-2);margin-top:16px;max-width:48ch}
+.cta .intro p{color:var(--ink-2);margin-top:16px;max-width:42ch}
 .cal{background:var(--card);border:1px solid var(--line);padding:18px;box-shadow:0 10px 30px -18px rgba(0,0,0,.18)}
 .cal-h{display:flex;align-items:center;justify-content:space-between}
 .cal-h strong{font-weight:500}
@@ -1320,6 +1320,11 @@ a.labc{text-decoration:none}
 .thm .i-sun{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .thm[data-mode="light"] .i-sun,.thm[data-mode="dark"] .i-moon{opacity:0;transform:rotate(-70deg) scale(.6)}
 @media (max-width:640px){.thm{right:60px}}
+.lnk{position:absolute;right:60px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);display:grid;place-items:center;transition:color .2s,border-color .2s}
+.lnk:hover{color:var(--ink);border-color:var(--ink-3)}
+.lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lnk svg{width:14px;height:14px}
+@media (max-width:640px){.lnk{right:100px}}
 html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 @media (prefers-reduced-motion:reduce){html.theme-anim,html.theme-anim *{transition:none!important}}
 /* ---------- wide screens: blueprint margins and a progress rail ---------- */
@@ -1512,8 +1517,8 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
       <a class="brk" href="#vision">Research &amp; Vision</a>
       <a class="brk" href="#contact">Contact</a>
       <div class="ghd"><a class="brk gh" href="https://github.com/murtuzabuilds" target="_blank" rel="noopener" aria-haspopup="true">GitHub<span aria-hidden="true">↗</span></a><div class="ghd-p" role="menu"><div class="ghd-h">Open source builds</div><a href="https://github.com/murtuzabuilds/umbra" target="_blank" rel="noopener" style="--rc:#F5E6C8"><i></i><b>umbra</b><span>Finds unapproved AI use, stops sensitive data leaking, sets limits for agents, and maps where teams need AI.</span></a><a href="https://github.com/murtuzabuilds/outpost" target="_blank" rel="noopener" style="--rc:#6F86FF"><i></i><b>outpost</b><span>A base of operations for agents: see the crew, set the limits, decide the risky calls.</span></a><a href="https://github.com/murtuzabuilds/cardright" target="_blank" rel="noopener" style="--rc:#E8B04B"><i></i><b>cardright</b><span>A payments optimizer that counts what your cards cost, not just what they pay: interest, fees and which card to keep.</span></a><a href="https://github.com/murtuzabuilds/conatus" target="_blank" rel="noopener" style="--rc:#F44E14"><i></i><b>conatus</b><span>An AI growth companion: intention to a dated plan, daily check-ins, five pillars and a coach.</span></a><a href="https://github.com/murtuzabuilds/nova" target="_blank" rel="noopener" style="--rc:#4F8BFF"><i></i><b>nova</b><span>A voice assistant with visible memory, tool calling and a live decision trace.</span></a><a href="https://github.com/murtuzabuilds/prd-to-jira" target="_blank" rel="noopener" style="--rc:#2684FF"><i></i><b>prd-to-jira</b><span>A PRD in, Jira epics and stories out. Parser, linter, CLI and an n8n workflow.</span></a><a href="https://github.com/murtuzabuilds/apply-engine" target="_blank" rel="noopener" style="--rc:#61DAFB"><i></i><b>apply-engine</b><span>Ranks roles by ATS match, track fit and city, then tailors your resume honestly.</span></a><a href="https://github.com/murtuzabuilds/handoff" target="_blank" rel="noopener" style="--rc:#3455FA"><i></i><b>handoff</b><span>A human-in-the-loop LLM agent that asks before acting and learns what it can do alone.</span></a><a href="https://github.com/murtuzabuilds/pmkit" target="_blank" rel="noopener" style="--rc:#FFB21E"><i></i><b>pmkit</b><span>RICE that flags close calls, a PRD linter and win/loss dashboards.</span></a><a href="https://github.com/murtuzabuilds/athlevo" target="_blank" rel="noopener" style="--rc:#AFB0FF"><i></i><b>athlevo</b><span>Book verified coaches and venues around your schedule. The Figma case study, in code.</span></a><a href="https://github.com/murtuzabuilds/zentra" target="_blank" rel="noopener" style="--rc:#CEA8FB"><i></i><b>zentra</b><span>A focus buddy with streaks, XP and distraction detection.</span></a><a href="https://github.com/murtuzabuilds/finpath" target="_blank" rel="noopener" style="--rc:#D7FF67"><i></i><b>finpath</b><span>A finance dashboard whose AI assistant analyzes your spending.</span></a><a class="ghd-all" href="https://github.com/murtuzabuilds" target="_blank" rel="noopener">github.com/murtuzabuilds ↗</a></div></div>
-      <a class="brk gh" href="https://www.linkedin.com/in/momurtuza" target="_blank" rel="noopener">LinkedIn<span aria-hidden="true">↗</span></a>
     </nav>
+    <a class="lnk" href="https://www.linkedin.com/in/momurtuza" target="_blank" rel="noopener" aria-label="Murtuza on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
     <button class="thm" id="thm" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
   </div>
@@ -1874,8 +1879,8 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   <div class="cta">
     <div class="intro">
       <div class="me"><img src="media/murtuza.webp" alt="Mohammed Murtuza" width="72" height="72" loading="lazy"><div><b>Mohammed Murtuza</b><span>Product Manager · Madison, Wisconsin</span></div></div>
-      <h2 class="rv">Hiring for an AI product role?<br><em>Let's talk.</em></h2>
-      <p>Have a product problem in mind? I'd love to hear that too. Email me directly, or pick a time for a 20-minute conversation.</p>
+      <h2 class="rv">Have a product problem in mind?<br><em>Let's talk.</em></h2>
+      <p>Email me directly, or pick a time for a 20-minute conversation.</p>
       <div class="ct-btns"><a class="mailbtn" href="mailto:murtuzabuilds@gmail.com?subject=Hello%20Murtuza"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 5.46v13.91c0 .9-.73 1.63-1.64 1.63h-3.82V11.73L12 16.64l-6.55-4.91V21H1.64C.73 21 0 20.27 0 19.37V5.46c0-2.02 2.3-3.18 3.93-1.96L5.45 4.64 12 9.55l6.55-4.91 1.52-1.14C21.69 2.28 24 3.44 24 5.46z"/></svg>murtuzabuilds@gmail.com</a><a class="mailbtn ghost" href="https://www.linkedin.com/in/momurtuza" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn<span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="cal">
